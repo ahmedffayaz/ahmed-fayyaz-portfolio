@@ -39,6 +39,22 @@ jobs:
         if: github.event_name == 'pull_request'
         run: npm run build
 
+      - name: Check Netlify credentials
+        if: github.event_name != 'pull_request'
+        shell: bash
+        run: |
+          if [[ -z "$NETLIFY_AUTH_TOKEN" ]]; then
+            echo "::error::Add NETLIFY_AUTH_TOKEN as a GitHub Actions repository secret."
+            exit 1
+          fi
+          if [[ -z "$NETLIFY_SITE_ID" ]]; then
+            echo "::error::Add NETLIFY_SITE_ID as a GitHub Actions repository secret."
+            exit 1
+          fi
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+          NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID }}
+
       - name: Build Netlify site and functions
         if: github.event_name != 'pull_request'
         run: npx netlify build --context production
