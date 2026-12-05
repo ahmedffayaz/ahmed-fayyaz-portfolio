@@ -1,4 +1,3 @@
-import "dotenv/config";
 import mongoose from "mongoose";
 import { pathToFileURL } from "node:url";
 import { connectDatabase } from "./config/db.js";
@@ -6,25 +5,26 @@ import { Portfolio } from "./models/Portfolio.js";
 
 export const portfolio = {
   key: "main",
-  contentVersion: 5,
+  contentVersion: 20,
   profile: {
     name: "Ahmed Fayyaz",
     title: "Senior Full Stack Developer",
     email: "ahmedfayyaz7891@gmail.com",
-    experienceLabel: "6+ years",
+    whatsappNumber: "923008467030",
+    experienceLabel: "7+ years",
     eyebrow: "I turn complex business workflows into dependable software.",
     summary:
-      "Senior full-stack developer with 6+ years of experience taking products from business requirements and Figma designs to secure APIs, reliable data models, polished interfaces, and production delivery.",
+      "Senior full-stack developer with 7+ years of experience building multi-tenant SaaS and ERP systems, AI and LLM workflow automation, e-commerce, and B2B products from requirements through production delivery.",
     location: "Lahore, Pakistan",
     availability: "Open to ambitious products and technical conversations",
     heroImage: "/images/ahmed-profile.jpg",
     workspaceImage: "/images/ahmed-at-work.jpg",
     resumeUrl: "/Ahmed_Fayyaz_CV.pdf",
     linkedinUrl: "https://www.linkedin.com/in/im-ahmed-fayyaz",
-    githubUrl: "https://github.com/ahmedfayyaz",
+    githubUrl: "https://github.com/ahmedffayaz",
     stats: [
-      { value: "6+", label: "Years in product delivery" },
-      { value: "8", label: "Selected production systems" },
+      { value: "7+", label: "Years in product delivery" },
+      { value: "6", label: "Selected case studies" },
       { value: "End to end", label: "Interface, API, data, delivery" },
     ],
   },
@@ -47,7 +47,6 @@ export const portfolio = {
       currentFocusLabel: "Current focus",
       currentFocus: "Multi-tenant SaaS & workflow automation",
     },
-    ticker: ["SaaS products", "API architecture", "E-commerce", "ERP systems", "AI automation", "Product delivery"],
     sections: {
       work: {
         index: "01",
@@ -65,7 +64,7 @@ export const portfolio = {
         index: "03",
         kicker: "Experience",
         title: "From backend foundations to full product ownership.",
-        body: "A 6+ year progression from Laravel API delivery to end-to-end ownership across SaaS, commerce, ERP, banking, logistics, and automation.",
+        body: "Seven years of full-stack product delivery, from early API and interface work to owning complete features and production systems across SaaS, commerce, ERP, banking, logistics, and automation.",
       },
     },
     projectLabels: {
@@ -88,7 +87,6 @@ export const portfolio = {
       body: "Share the problem, timeline, or technical challenge. I’ll review it and reply with the most useful next step.",
     },
     footer: {
-      resumeLabel: "Résumé",
       backToTopLabel: "Back to top",
     },
   },
@@ -106,12 +104,12 @@ export const portfolio = {
     {
       title: "Data & delivery",
       description: "Data models, storage, caching, and delivery practices that keep products reliable as requirements grow.",
-      skills: ["MySQL", "PostgreSQL", "MongoDB", "Redis", "Database Design", "AWS S3", "CI/CD", "Git / GitHub / GitLab", "Docker", "Agile / Scrum"],
+      skills: ["MySQL", "PostgreSQL", "MongoDB", "Redis", "Database Design", "AWS services", "CI/CD", "Git / GitHub / GitLab", "Docker", "Agile / Scrum"],
     },
     {
       title: "APIs & automation",
       description: "Third-party and AI integrations shaped into dependable features, documented flows, and useful automation.",
-      skills: ["OpenAI", "Google APIs", "SEO / Audit APIs", "Shopware", "Stripe", "Swagger / OpenAPI", "VideoGen", "Postman"],
+      skills: ["OpenAI", "Google APIs", "SEO / Audit APIs", "Shopware", "Payment gateways", "Swagger / OpenAPI", "VideoGen", "Postman"],
     },
   ],
   experiences: [
@@ -120,10 +118,12 @@ export const portfolio = {
       role: "Full Stack Web Developer",
       location: "Lahore",
       period: "Aug 2025 — Present",
-      summary: "Owning full-stack delivery across SEO automation, multi-tenant SaaS, and generative video workflows.",
+      summary: "Delivering full-stack SaaS, SEO automation, and generative video features across Laravel/Vue.js and Next.js/FastAPI products.",
       highlights: [
-        "Delivered MY AIO with Laravel, Vue.js, MySQL, Tailwind CSS, and multiple SEO/audit integrations.",
-        "Built agency accounts, teams, packages, subscriptions, permissions, and client quotas with Next.js and FastAPI.",
+        "Built MY AIO SEO workflows with Laravel, Vue.js, and MySQL, integrating BrightLocal, Serpstat, OpenAI, and Google APIs for audits, search insights, and automated reporting.",
+        "Developed Next.js/TypeScript interfaces and FastAPI services for agency accounts, teams, subscriptions, role-based access, and client quotas; integrated Stripe billing and documented APIs with Swagger/OpenAPI.",
+        "Created Python/VideoGen workflows for prompt-to-video, voice, and audio generation, using Redis, queued jobs, and AWS S3 for long-running tasks and generated assets.",
+        "Partnered with product, business analysis, and QA teams on Agile delivery, code reviews, CI/CD, release validation, and production deployments.",
       ],
     },
     {
@@ -131,10 +131,12 @@ export const portfolio = {
       role: "Full Stack Developer",
       location: "Lahore",
       period: "Jun 2024 — Jul 2025",
-      summary: "Delivered a B2B commerce platform across sales, inventory, multi-stage pricing, integrations, and reporting.",
+      summary: "Built and modernized Capone's B2B food and bakery commerce platform across its established Symfony application and newer customer portal.",
       highlights: [
-        "Built Capone using Symfony, Shopware, Vue.js, and MySQL.",
-        "Implemented third-party pricing, discounts, supplier markups, and comparative dashboards.",
+        "Developed product, bakery, agent, and ordering workflows with Symfony, Twig, and MySQL; built REST APIs and integrated Stripe and third-party services.",
+        "Modernized the customer portal with Nuxt.js, TypeScript, and Pinia over the existing Symfony backend, adding client and admin sales analytics and comparative reporting.",
+        "Built Node.js/Express services and GraphQL queries to normalize supplier and pricing data; implemented supplier, discount, markup, and sales price calculations with Redis caching.",
+        "Worked with an Italy-based project manager and QA team to clarify requirements, resolve QA findings, review code, and deploy releases through CI/CD.",
       ],
     },
     {
@@ -142,10 +144,12 @@ export const portfolio = {
       role: "Full Stack Developer",
       location: "Islamabad",
       period: "May 2022 — Apr 2024",
-      summary: "Built e-commerce and ERP products around reusable Laravel architecture, secure access, and operational workflows.",
+      summary: "Delivered full-stack e-commerce and ERP features using Laravel, Vue.js, Livewire, and MySQL for products spanning marketplace and business operations.",
       highlights: [
-        "Developed Cash Black marketplace functionality with Laravel, Vue.js, and MySQL.",
-        "Built The Right Apps ERP workflows with Livewire and granular Spatie role permissions.",
+        "Built Cash Black marketplace workflows across cosmetics, clothing, footwear, and hotel bookings with Laravel, Vue.js, Blade, and MySQL.",
+        "Developed The Right Apps ERP with Laravel and Livewire, including custom business processes, event-driven UI updates, role-specific navigation, and granular Spatie permissions.",
+        "Designed MySQL schemas and Eloquent relationships, applying OOP/SOLID across controllers, services, and middleware; gathered requirements directly from clients in the UK and Canada.",
+        "Delivered changes through GitLab merge requests, code reviews, and Jira-managed Agile sprints.",
       ],
     },
     {
@@ -153,10 +157,11 @@ export const portfolio = {
       role: "Laravel Backend Developer",
       location: "Lahore",
       period: "Feb 2020 — Apr 2022",
-      summary: "Engineered financial APIs, calculation rules, and mobile integration contracts for the Finwiz banking platform.",
+      summary: "Developed secure Laravel APIs and financial business logic for Finwiz, a banking platform supporting customer calculations and balance management.",
       highlights: [
-        "Implemented customer calculations, balance management, and REST API workflows.",
-        "Documented integration behavior and coordinated delivery with mobile developers.",
+        "Implemented token-based authentication and role-based authorization for sensitive financial and customer account workflows.",
+        "Designed and optimized MySQL queries and Eloquent relationships, applying OOP/SOLID to keep financial logic consistent and maintainable.",
+        "Prepared Swagger/OpenAPI specifications and Postman collections, documented mobile API contracts, and coordinated integration with mobile developers and QA through Git-based code review.",
       ],
     },
     {
@@ -164,10 +169,10 @@ export const portfolio = {
       role: "Full Stack Developer",
       location: "Lahore",
       period: "Mar 2019 — Jan 2020",
-      summary: "Delivered a logistics product end to end—from customer interfaces and bookings to APIs, data, and integrations.",
+      summary: "Built Moving with Sam, a logistics and booking platform for home relocation, travel, luggage, parcel, and courier services.",
       highlights: [
-        "Built Moving with Sam using React, Laravel, and MySQL.",
-        "Delivered relocation, travel, luggage, parcel, courier, booking, and delivery workflows.",
+        "Delivered responsive React interfaces, Laravel REST APIs, backend logic, MySQL workflows, booking journeys, and delivery integrations.",
+        "Stored uploaded files and media in AWS S3, validated endpoints with Postman, and coordinated frontend/backend delivery through Git and GitHub.",
       ],
     },
   ],
@@ -179,74 +184,55 @@ export const portfolio = {
       company: "XpertDigi",
       role: "Full Stack Developer",
       description:
-        "A unified SEO automation platform that brings website audits, local-search analysis, ranking insights, content workflows, and reporting into one operational workspace.",
+        "An SEO automation app covering site audits, local-search insights, and automated reporting, alongside agency account, subscription, client-quota, and video-generation workflows.",
       contributions: [
-        "Delivered features end to end across the Laravel backend, Vue.js application, and MySQL data workflows.",
-        "Translated detailed Figma designs into the complete responsive interface using Tailwind CSS.",
-        "Integrated BrightLocal, Substack, and other SEO and audit APIs into consistent analysis and automated reporting workflows.",
+        "Built responsive Laravel/Vue.js features with Tailwind CSS for site audits, local-search insights, and automated reports; integrated BrightLocal and Serpstat for SEO data and OpenAI and Google APIs for recommendations.",
+        "Delivered Next.js/TypeScript interfaces and FastAPI services for agency teams, subscriptions, role-based access, and client quotas, with Stripe billing and Swagger/OpenAPI documentation.",
+        "Developed Python/VideoGen workflows for prompt-to-video generation, voice selection, and background audio, using Redis, queued jobs, and AWS S3 for generated assets.",
       ],
-      impact: "Turned multiple SEO services and data sources into one coherent workflow for analysis, content, and reporting.",
-      image: "/images/project-myaio-saas.jpg",
+      impact: "Connected SEO data, AI-assisted recommendations, agency subscriptions, and video-generation workflows across the MY AIO product.",
+      image: "/images/project-gallery/my-aio/03.png",
       url: "https://app.myaio.com",
-      stack: ["Laravel", "Vue.js", "MySQL", "Tailwind CSS"],
+      stack: ["Laravel", "Vue.js", "Tailwind CSS", "Next.js", "FastAPI", "Python", "MySQL"],
       order: 1,
     },
     {
-      slug: "my-aio-saas",
-      title: "MY AIO SaaS",
-      category: "Multi-tenant agency platform",
-      company: "XpertDigi",
-      role: "Full Stack Developer",
-      description:
-        "A multi-tenant SaaS layer that allows agencies to offer MY AIO across separate teams and clients while controlling plans, access, and product usage.",
-      contributions: [
-        "Built multi-tenant product workflows across a Next.js frontend, FastAPI backend, and MySQL database.",
-        "Implemented agency and team account structures with role-based permissions and client-level access boundaries.",
-        "Developed configurable packages, subscriptions, and quota-allocation workflows to control how clients consume the platform.",
-      ],
-      impact: "Established the account, permission, subscription, and usage boundaries needed to operate the product across multiple agencies.",
-      image: "",
-      url: "https://app.myaio.com",
-      stack: ["Next.js", "FastAPI", "MySQL", "SaaS"],
-      order: 2,
-    },
-    {
-      slug: "bots",
-      title: "Bots",
-      category: "AI video automation",
-      company: "XpertDigi",
-      role: "Python / API Integration",
-      description:
-        "A mobile SEO automation application that turns user prompts into configurable video content, combining generation, narration, and audio choices in one guided workflow.",
-      contributions: [
-        "Interpreted complex VideoGen API documentation and converted its capabilities into a dependable Python integration.",
-        "Developed the prompt-to-video flow and handled the request options required to generate usable video output.",
-        "Implemented selectable voices, voice-over configuration, and background-music controls for generated content.",
-      ],
-      impact: "Made a complex generative-video API accessible through a focused workflow designed for mobile content creation.",
-      image: "",
-      url: "",
-      stack: ["Python", "VideoGen API", "AI Automation"],
-      order: 3,
-    },
-    {
-      slug: "capone",
-      title: "Capone",
-      category: "B2B food commerce",
+      slug: "capone-established",
+      title: "Capone — Established B2B Platform",
+      category: "Established B2B food commerce",
       company: "Technology Innovation",
       role: "Full Stack Developer",
       description:
-        "An Italian B2B food and bakery commerce platform coordinating agent inventory, bakery ordering, supplier pricing, client markups, sales calculations, and management reporting.",
+        "The established Capone B2B food and bakery platform, with product, bakery, agent, ordering, and commerce workflows built on Symfony, Twig, and MySQL.",
       contributions: [
-        "Developed full-stack ordering and inventory workflows across Symfony, Shopware, Vue.js, and MySQL.",
-        "Integrated Shopware and third-party pricing APIs and implemented original, discounted, supplier, markup, and sales calculations.",
-        "Created monthly, annual, and comparative dashboards for inventory, products, orders, bakeries, and agent activity, with Firebase notifications.",
+        "Built Twig page layouts and Symfony business logic for product, bakery, agent, and ordering workflows.",
+        "Implemented REST endpoints and integrated Stripe payments and third-party services.",
+        "Maintained MySQL workflows and validated endpoint behavior with Postman.",
       ],
-      impact: "Connected commercial calculations with day-to-day ordering and gave agents and management a clearer view of inventory and sales activity.",
-      image: "/images/project-capone.png",
-      url: "https://sales.1-food.com",
-      stack: ["Symfony", "Shopware", "Vue.js", "MySQL"],
+      impact: "Extended the established platform's B2B commerce workflows and payment integrations.",
+      image: "/images/project-gallery/capone-established/01.jpg",
+      url: "https://www.capone-food.com/",
+      stack: ["Symfony", "Twig", "MySQL", "REST APIs", "Stripe"],
       order: 4,
+    },
+    {
+      slug: "capone-portal",
+      title: "Capone — Newer B2B Portal",
+      category: "Modernized B2B sales portal",
+      company: "Technology Innovation",
+      role: "Full Stack Developer",
+      description:
+        "A modernized customer portal built with Nuxt.js, TypeScript, and Pinia over Capone's existing Symfony backend, with sales analytics for bakery and restaurant accounts.",
+      contributions: [
+        "Improved frontend responsiveness while retaining the existing Symfony business services.",
+        "Added client sales analytics, comparative bakery and restaurant reporting, product and inventory views, and centralized admin oversight of client records.",
+        "Integrated supplier and pricing sources through supporting Node.js/Express services and GraphQL, with Redis caching for data-heavy workflows.",
+      ],
+      impact: "Modernized the customer experience and expanded sales visibility without replacing the established backend.",
+      image: "/images/project-gallery/capone-portal/01.jpg",
+      url: "https://sales.1-food.com/account/login/",
+      stack: ["Nuxt.js", "TypeScript", "Pinia", "Symfony", "Node.js", "GraphQL", "Redis"],
+      order: 5,
     },
     {
       slug: "cash-black",
@@ -255,17 +241,16 @@ export const portfolio = {
       company: "The Right Software",
       role: "Full Stack Developer",
       description:
-        "A multi-category cashback marketplace supporting product and service discovery across retail, local businesses, hospitality, and hotel bookings.",
+        "A multi-category e-commerce marketplace spanning cosmetics, clothing, footwear, and hotel bookings, built with Laravel, Vue.js, Blade, and MySQL.",
       contributions: [
-        "Built Laravel, Vue.js, and MySQL functionality for varied product and service journeys within a shared marketplace architecture.",
-        "Designed layout-driven APIs and structured the backend around reusable services, middleware, authentication, authorization, and database relationships.",
-        "Implemented Firebase push notifications and location-aware maps that surface stores around a user’s current location.",
+        "Delivered Laravel business logic and Vue.js interfaces for a multi-category marketplace with MySQL-backed product and service workflows.",
+        "Built reusable business logic to support the different product and booking journeys.",
       ],
-      impact: "Unified diverse commerce journeys with location-aware discovery and engagement features in a maintainable platform.",
-      image: "/images/project-cashblack.png",
+      impact: "Delivered shared marketplace workflows across retail categories and hotel bookings.",
+      image: "/images/project-gallery/cash-black/03.jpg",
       url: "https://cashblack.com",
-      stack: ["Laravel", "Vue.js", "MySQL", "REST APIs"],
-      order: 5,
+      stack: ["Laravel", "Vue.js", "Blade", "MySQL"],
+      order: 6,
     },
     {
       slug: "the-right-apps",
@@ -274,17 +259,17 @@ export const portfolio = {
       company: "The Right Software",
       role: "Full Stack Developer",
       description:
-        "A permission-aware ERP for software companies and their clients to manage staff, customer relationships, documents, invoicing, sales activity, and internal access.",
+        "A Laravel and Livewire ERP delivering custom business processes, event-driven interface updates, MySQL-backed records, and role-specific access controls.",
       contributions: [
-        "Developed reusable operational workflows with Laravel, Livewire events, APIs, and Blade-based interfaces.",
-        "Built drag-and-drop document handling and an invoicing workflow with printable PDF output.",
-        "Implemented granular Spatie roles and permissions with dynamic navigation and access rules tailored to each user role.",
+        "Built custom ERP workflows with event-driven UI updates and MySQL-backed records.",
+        "Implemented role-specific navigation and granular Spatie role and permission controls.",
+        "Applied OOP/SOLID across controllers, services, and middleware, and designed MySQL schemas and Eloquent relationships.",
       ],
-      impact: "Centralized everyday business operations while keeping navigation, data, and actions aligned with each user’s responsibilities.",
-      image: "/images/project-trs.png",
+      impact: "Delivered custom business workflows with access and navigation aligned to user roles.",
+      image: "/images/project-gallery/the-right-apps/01.png",
       url: "https://cms.therightapps.com",
       stack: ["Laravel", "Livewire", "MySQL", "Spatie"],
-      order: 6,
+      order: 7,
     },
     {
       slug: "moving-with-sam",
@@ -293,35 +278,15 @@ export const portfolio = {
       company: "Apponative",
       role: "Full Stack Developer",
       description:
-        "An end-to-end booking and logistics platform coordinating home relocation, travel, luggage, parcels, courier jobs, and deliveries between locations.",
+        "A React and Laravel booking and logistics platform for home relocation, travel, luggage, parcels, and courier services.",
       contributions: [
-        "Delivered the React interfaces, Laravel REST API architecture, backend business logic, and MySQL database design and operations.",
-        "Built booking and end-to-end delivery workflows that connect the customer journey with operational fulfilment.",
-        "Integrated Amazon S3 storage, SMTP email, middleware, and role-based permissions to support secure day-to-day use.",
+        "Built React interfaces, Laravel REST APIs, backend logic, MySQL workflows, booking journeys, and delivery-related integrations.",
+        "Stored uploaded files and media in AWS S3 and validated endpoints with Postman.",
       ],
-      impact: "Connected customer bookings with the backend workflows and integrations required to coordinate different delivery services.",
-      image: "/images/project-moving.jpg",
+      impact: "Delivered full-stack booking and logistics workflows across the platform's service categories.",
+      image: "/images/project-gallery/moving-with-sam/01.jpg",
       url: "https://movingwithsam.com.au",
-      stack: ["React", "Laravel", "MySQL", "REST APIs"],
-      order: 7,
-    },
-    {
-      slug: "finwiz",
-      title: "Finwiz",
-      category: "Banking platform",
-      company: "SoftSquare",
-      role: "Laravel Backend Developer",
-      description:
-        "A banking platform whose backend supports customer financial calculations, balance management, and consistent data exchange with a mobile application.",
-      contributions: [
-        "Built Laravel REST APIs that exposed the banking workflows required by the mobile application.",
-        "Implemented financial business rules for customer calculations and balance-management operations.",
-        "Documented API behavior and integration requirements and coordinated implementation details with mobile developers.",
-      ],
-      impact: "Provided the mobile application with consistent financial rules and clearly defined API contracts for reliable integration.",
-      image: "",
-      url: "",
-      stack: ["Laravel", "MySQL", "REST APIs"],
+      stack: ["React", "Laravel", "MySQL", "REST APIs", "AWS S3"],
       order: 8,
     },
   ],
@@ -343,6 +308,7 @@ export const portfolio = {
 };
 
 async function seed() {
+  await import("dotenv/config");
   await connectDatabase();
   await Portfolio.findOneAndUpdate(
     { key: "main" },

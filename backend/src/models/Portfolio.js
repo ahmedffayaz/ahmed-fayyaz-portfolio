@@ -10,6 +10,7 @@ const portfolioSchema = new Schema(
       name: { type: String, required: true },
       title: { type: String, required: true },
       email: String,
+      whatsappNumber: String,
       experienceLabel: String,
       eyebrow: String,
       summary: String,
@@ -36,7 +37,6 @@ const portfolioSchema = new Schema(
         currentFocusLabel: String,
         currentFocus: String,
       },
-      ticker: [String],
       sections: {
         work: { index: String, kicker: String, title: String, body: String },
         expertise: { index: String, kicker: String, title: String, body: String },
@@ -62,7 +62,6 @@ const portfolioSchema = new Schema(
         body: String,
       },
       footer: {
-        resumeLabel: String,
         backToTopLabel: String,
       },
     },

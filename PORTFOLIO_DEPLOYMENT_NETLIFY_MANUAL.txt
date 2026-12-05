@@ -1,0 +1,136 @@
+NETLIFY DEPLOYMENT - FRONTEND AND BACKEND API
+=============================================
+
+Do not continue with Render and do not enter a payment card.
+
+The statically exported Next.js frontend and Netlify API Functions deploy
+together on Netlify Free. MongoDB Atlas remains the database.
+
+
+1. MONGODB ATLAS NETWORK ACCESS
+===============================
+
+Netlify Functions do not use one fixed outbound IP on the Free plan.
+
+1. Open MongoDB Atlas.
+2. Open Security > Network Access.
+3. Click Add IP Address.
+4. Select Allow Access from Anywhere, which adds:
+
+   0.0.0.0/0
+
+5. Confirm and wait until the rule becomes Active.
+6. Keep a strong, unique password on the Atlas database user.
+
+
+2. CONFIGURE NETLIFY ENVIRONMENT VARIABLES
+==========================================
+
+Open your Netlify site, then:
+
+Site configuration > Environment variables > Add a variable
+
+Add these values for all scopes:
+
+MONGODB_URI=<your complete private Atlas connection string>
+MONGODB_DB=ahmed_portfolio
+NEXT_PUBLIC_API_URL=/api
+EMAIL_USER=<the Gmail account that sends booking notifications>
+EMAIL_APP_PASSWORD=<a Google App Password for EMAIL_USER>
+CONTACT_TO_EMAIL=<the inbox that receives booking notifications>
+
+MONGODB_URI must contain the real database username and password. Do not type
+angle brackets or placeholder text. Never expose MONGODB_URI in a screenshot.
+
+EMAIL_HOST and EMAIL_PORT are optional; the booking function defaults to
+Gmail SMTP on port 465. Do not add CLIENT_URL, NODE_ENV, or PORT.
+
+
+3. AUTOMATED CI/CD WITH GITHUB ACTIONS
+======================================
+
+The workflow in .github/workflows/netlify.yml builds pull requests and deploys
+the production site whenever code is pushed to the master branch. It packages
+the Netlify Functions and uploads them with the static site.
+
+Create a Netlify personal access token in your Netlify user settings. In the
+GitHub repository, open Settings > Secrets and variables > Actions and add
+these repository secrets:
+
+NETLIFY_AUTH_TOKEN=<your Netlify personal access token>
+NETLIFY_SITE_ID=<the site's Netlify ID>
+
+Find the Site ID in Netlify under Project configuration > General > Project
+details. Keep the MongoDB and email credentials in Netlify's environment
+variables; deployed functions read them from Netlify at runtime.
+
+After adding the GitHub secrets, commit and push to master. Pull requests run
+a frontend build only. Pushes to master package and deploy the site and its
+functions to production. A deploy can also be started from the repository's
+Actions tab using the workflow_dispatch trigger.
+
+
+4. MANUAL DEPLOY FALLBACK
+=========================
+
+If needed, open PowerShell in the frontend folder and run:
+
+cd "D:\Projects\Projects\PortFolio Website\frontend"
+npm.cmd ci
+npx.cmd netlify-cli@27.23.0 build --context production
+npx.cmd netlify-cli@27.23.0 deploy --no-build --prod --dir out --functions netlify\functions --skip-functions-cache
+
+The explicit --dir and --functions values are required for this manual Windows
+deployment. They ensure both the static site and API functions are uploaded.
+
+
+5. TEST THE DEPLOYMENT
+======================
+
+Open these addresses, replacing the example site name if necessary:
+
+https://ahmed-fayyaz-portfolio.netlify.app/api/health
+https://ahmed-fayyaz-portfolio.netlify.app/api/portfolio
+
+The health URL should show status "ok". The portfolio URL should return the
+portfolio JSON from MongoDB Atlas. Then open the main site and verify the
+projects and other portfolio content load.
+
+If /api/portfolio returns HTTP 503, check:
+
+1. MONGODB_URI is correct in Netlify.
+2. MONGODB_DB is exactly ahmed_portfolio.
+3. Atlas Network Access contains the active 0.0.0.0/0 rule.
+4. The Atlas database user password matches the password in MONGODB_URI.
+
+
+6. ENABLE STYLED BOOKING EMAILS
+=============================
+
+The live booking form posts to the Netlify Function at /api/bookings. The
+function sends the styled HTML email through Gmail SMTP using EMAIL_USER,
+EMAIL_APP_PASSWORD, and CONTACT_TO_EMAIL above. Netlify Forms notifications
+are not used by this booking form.
+
+After adding or changing these variables, redeploy the site with:
+
+   netlify.cmd build
+   netlify.cmd deploy --no-build --prod --dir out --functions netlify\functions --skip-functions-cache
+
+Then submit a test enquiry from the live portfolio. If the email does not
+arrive, open Netlify's function logs for the bookings function and verify:
+
+1. EMAIL_USER is the Gmail account associated with the App Password.
+2. EMAIL_APP_PASSWORD is a Google App Password, not the normal Gmail password.
+3. CONTACT_TO_EMAIL is the intended recipient. It can be the same as EMAIL_USER.
+4. Gmail account security settings allow SMTP access with that App Password.
+
+
+7. FUTURE UPDATES
+=================
+
+Push frontend changes to master to deploy automatically. Use the manual deploy
+fallback above only when you need to publish directly from PowerShell.
+
+The Docker files may remain in the project for local testing or a future host,
+but Docker, Docker Hub, and Render are not used for this deployment.
