@@ -5,6 +5,7 @@ export type PortfolioData = {
     name: string;
     title: string;
     email: string;
+    whatsappNumber?: string;
     experienceLabel: string;
     eyebrow: string;
     summary: string;
@@ -28,7 +29,6 @@ export type PortfolioData = {
       currentFocusLabel: string;
       currentFocus: string;
     };
-    ticker: string[];
     sections: {
       work: SectionContent;
       expertise: SectionContent;
@@ -49,7 +49,7 @@ export type PortfolioData = {
       certificationsLabel: string;
     };
     contact: { eyebrow: string; title: string; body: string };
-    footer: { resumeLabel: string; backToTopLabel: string };
+    footer: { backToTopLabel: string };
   };
   skillGroups: {
     title: string;

@@ -4,75 +4,100 @@ import Image from "next/image";
 import { useEffect, useMemo, useState } from "react";
 import {
   ArrowDown,
+  ArrowLeft,
+  ArrowRight,
   ArrowUpRight,
-  Bot,
   Braces,
   CalendarDays,
-  Check,
+  ClipboardList,
+  Code2,
   Database,
   Download,
   ExternalLink,
-  Landmark,
   Layers3,
   Mail,
-  MapPin,
+  MessageCircle,
   Menu,
   ServerCog,
+  ShieldCheck,
   Sparkles,
   X,
 } from "lucide-react";
 import { BookingForm } from "@/components/BookingForm";
-import { IntroductionVideo } from "@/components/IntroductionVideo";
 import { fetchPortfolio } from "@/lib/api";
 import type { PortfolioData } from "@/types/portfolio";
 
 const skillIcons = [Braces, Layers3, Database, ServerCog];
+const focusAreas = ["AI automation", "LLMs", "SaaS", "E-commerce", "B2B", "Multi-tenant ERP"];
+const whatsappPrefill = "Hello Ahmed, I have a new idea or innovation I'd like to discuss. Would you be available for a brief conversation?";
 
 export function PortfolioPage() {
   const [data, setData] = useState<PortfolioData | null>(null);
   const [error, setError] = useState("");
   const [menuOpen, setMenuOpen] = useState(false);
+  const [selectedProjectIndex, setSelectedProjectIndex] = useState(0);
 
   useEffect(() => {
-    const controller = new AbortController();
-    fetchPortfolio(controller.signal)
+    fetchPortfolio()
       .then(setData)
-      .catch((requestError) => {
-        if (requestError.name !== "AbortError") setError(requestError.message);
+      .catch((requestError: unknown) => {
+        setError(
+          requestError instanceof Error
+            ? requestError.message
+            : "Unable to load portfolio content."
+        );
       });
-    return () => controller.abort();
   }, []);
 
-  const projects = useMemo(
-    () => data?.projects.toSorted((a, b) => a.order - b.order) || [],
-    [data]
-  );
+  const projects = useMemo(() => {
+    const selectedProjects = new Set(["my-aio", "capone-established", "capone-portal", "cash-black", "the-right-apps", "moving-with-sam"]);
+    return data?.projects
+      .filter((project) => selectedProjects.has(project.slug))
+      .toSorted((a, b) => a.order - b.order) || [];
+  }, [data]);
 
   if (error) return <ErrorState message={error} />;
   if (!data) return <LoadingState />;
 
-  const { profile, site } = data;
-  const initials = profile.name
-    .split(/\s+/)
-    .map((part) => part[0])
-    .slice(0, 2)
-    .join("");
-
+  const site = data.site;
+  const navigation = [
+    { label: "About", href: "#top" },
+    { label: "Skills", href: "#expertise" },
+    { label: "Projects", href: "#work" },
+    { label: "Collaboration", href: "#approach" },
+    ...site.navigation.filter((item) => item.href === "#experience" || item.href === "#contact"),
+  ];
+  const profile = {
+    ...data.profile,
+    whatsappNumber: data.profile.whatsappNumber || "923008467030",
+    title: "Senior Full Stack Developer",
+    summary:
+      "Senior full-stack developer with 7+ years of experience building multi-tenant SaaS and ERP systems, AI and LLM workflow automation, e-commerce, and B2B products from requirements through production delivery.",
+    experienceLabel: "7+ years",
+    stats: data.profile.stats.map((stat) =>
+      stat.label === "Years in product delivery"
+        ? { ...stat, value: "7+" }
+        : stat.label === "Selected case studies"
+          ? { ...stat, value: "6" }
+          : stat
+    ),
+  };
+  const whatsappUrl = profile.whatsappNumber
+    ? `https://wa.me/${profile.whatsappNumber.replace(/\D/g, "")}?text=${encodeURIComponent(whatsappPrefill)}`
+    : undefined;
   return (
-    <main className="overflow-hidden bg-[#eef2f5] text-[#0b1e33]">
+    <main className="overflow-hidden bg-[#f7f7f5] text-[#17191c]">
       <header className="fixed inset-x-0 top-0 z-50 px-4 pt-4 md:px-8">
-        <div className="mx-auto flex max-w-[1440px] items-center justify-between rounded-full border border-[#0b1e33]/10 bg-[#eef2f5]/90 px-4 py-3 shadow-[0_8px_40px_rgba(11,30,51,0.1)] backdrop-blur-xl md:px-6">
-          <a className="flex items-center gap-3" href="#top" aria-label={`${profile.name} home`}>
-            <span className="grid size-9 place-items-center rounded-full bg-[#0b1e33] text-xs font-extrabold text-[#b9ddff]">
-              {initials}
-            </span>
+        <div className="mx-auto flex min-w-0 max-w-[1440px] items-center justify-between rounded-2xl border border-[#17191c]/10 bg-white/90 px-4 py-3 shadow-[0_12px_36px_rgba(8,27,51,0.08)] backdrop-blur-xl md:px-6">
+          <a className="flex shrink-0 items-center gap-3" href="#top" aria-label={`${profile.name} home`}>
+            <BrandMark className="brand-mark-header" />
             <span className="hidden text-sm font-extrabold tracking-[-0.03em] sm:block">
               {profile.name}
             </span>
           </a>
 
           <nav className="hidden items-center gap-7 lg:flex" aria-label="Primary navigation">
-            {site.navigation.map((item) => (
+            {navigation.map((item) => (
               <a className="nav-link" href={item.href} key={item.href}>
                 {item.label}
               </a>
@@ -95,7 +120,7 @@ export function PortfolioPage() {
           <button
             aria-expanded={menuOpen}
             aria-label="Toggle menu"
-            className="grid size-10 place-items-center rounded-full bg-[#0b1e33] text-white sm:hidden"
+            className="grid size-10 shrink-0 place-items-center rounded-full bg-[#17191c] text-white sm:hidden"
             onClick={() => setMenuOpen((open) => !open)}
           >
             {menuOpen ? <X className="size-5" /> : <Menu className="size-5" />}
@@ -103,8 +128,8 @@ export function PortfolioPage() {
         </div>
 
         {menuOpen && (
-          <nav className="mx-auto mt-2 grid max-w-[1440px] gap-1 rounded-3xl bg-[#0b1e33] p-4 text-white shadow-2xl sm:hidden">
-            {site.navigation.map((item) => (
+          <nav className="mx-auto mt-2 grid max-w-[1440px] gap-1 rounded-3xl bg-[#17191c] p-4 text-white shadow-2xl sm:hidden">
+            {navigation.map((item) => (
               <a
                 className="rounded-2xl px-4 py-3 text-lg font-semibold hover:bg-white/10"
                 href={item.href}
@@ -118,192 +143,97 @@ export function PortfolioPage() {
         )}
       </header>
 
-      <section className="relative min-h-[840px] px-5 pb-20 pt-32 md:px-8" id="top">
+      <section className="relative min-h-[720px] bg-[#17191c] px-5 pb-16 pt-28 text-white md:px-8" id="top">
         <div className="hero-grid pointer-events-none absolute inset-0 opacity-55" />
-        <div className="relative mx-auto grid max-w-[1440px] items-center gap-14 lg:grid-cols-[1.18fr_0.82fr] lg:gap-16">
-          <div className="pt-6 lg:pt-14">
-            <div className="mb-8 flex items-center gap-3 text-xs font-extrabold uppercase tracking-[0.2em] text-black/55">
-              <span className="h-px w-10 bg-black/30" />
-              {profile.location}
+        <div aria-hidden="true" className="hero-orbs pointer-events-none absolute inset-0 overflow-hidden">
+          <span className="hero-orb hero-orb-one" />
+          <span className="hero-orb hero-orb-two" />
+          <span className="hero-orb hero-orb-three" />
+          <span className="hero-orb hero-orb-four" />
+        </div>
+        <div className="relative mx-auto grid min-w-0 max-w-[1440px] items-center gap-14 xl:items-start xl:grid-cols-[1.18fr_0.82fr] xl:gap-16">
+          <div className="min-w-0 pt-6">
+            <div className="mb-8 flex flex-wrap items-center gap-3">
+              <span className="h-px w-10 bg-[#8292c7]/70" />
+              <span className="text-sm font-bold tracking-[0.04em] text-white">{profile.title}</span>
+              <span className="hero-tenure-badge" aria-label="More than seven years of experience">
+                <strong>7+</strong>
+                <span>years<br />experience</span>
+              </span>
             </div>
 
-            <h1 className="max-w-5xl text-[clamp(4rem,8vw,8rem)] font-extrabold leading-[0.86] tracking-[-0.075em]">
+            <h1 className="max-w-full break-words text-[clamp(2.5rem,7.4vw,7.5rem)] font-extrabold leading-[0.91] tracking-[-0.07em] xl:max-w-5xl">
               {site.hero.headline}
-              <span className="block font-serif font-normal italic text-[#2d69a7]">{site.hero.headlineAccent}</span>
+              <span className="block font-extrabold text-[#8292c7]">{site.hero.headlineAccent}</span>
             </h1>
 
-            <div className="mt-10 grid gap-8 border-t border-black/15 pt-7 md:grid-cols-[1fr_1fr] md:gap-12">
-              <p className="max-w-md text-xl font-semibold leading-relaxed tracking-[-0.03em] md:text-2xl">
+            <div className="mt-10 grid min-w-0 gap-8 border-t border-white/15 pt-7 xl:grid-cols-[1fr_1fr] xl:gap-12">
+              <p className="min-w-0 max-w-md text-xl font-semibold leading-relaxed tracking-[-0.03em] md:text-2xl">
                 {profile.eyebrow}
               </p>
-              <div>
-                <p className="max-w-xl text-base leading-7 text-black/60">{profile.summary}</p>
-                <div className="mt-6 flex flex-wrap gap-3">
-                  <a className="button-dark" href="#work">
-                    {site.hero.primaryCta} <ArrowDown className="size-4" />
-                  </a>
-                  <a className="button-light" href={profile.resumeUrl} download>
-                    {site.hero.resumeCta} <Download className="size-4" />
-                  </a>
-                  {profile.linkedinUrl && (
-                    <a className="button-light" href={profile.linkedinUrl} rel="noreferrer" target="_blank">
-                      LinkedIn <ArrowUpRight className="size-4" />
-                    </a>
-                  )}
+              <div className="min-w-0">
+                <p className="w-full min-w-0 max-w-xl break-words text-base leading-7 text-white/65">{profile.summary}</p>
+                <div className="hero-capability-line mt-6" aria-label="Full-stack delivery experience">
+                  <span className="hero-capability-label">End-to-end delivery</span>
+                  <span>Product interfaces</span>
+                  <span>APIs & integrations</span>
+                  <span>Data & architecture</span>
                 </div>
               </div>
             </div>
+            <div className="hero-actions mt-6 flex w-full min-w-0 max-w-full flex-wrap gap-2 pb-1 md:flex-nowrap">
+              <a className="button-dark hero-button hero-button-compact shrink-0 whitespace-nowrap" href="#work">
+                {site.hero.primaryCta} <ArrowDown className="size-4" />
+              </a>
+              <a className="button-light hero-button-light hero-button-compact shrink-0 whitespace-nowrap" href={profile.resumeUrl} download>
+                {site.hero.resumeCta} <Download className="size-4" />
+              </a>
+              {profile.linkedinUrl && (
+                <a className="button-light hero-button-light hero-button-compact shrink-0 whitespace-nowrap" href={profile.linkedinUrl} rel="noreferrer" target="_blank">
+                  LinkedIn <ArrowUpRight className="size-4" />
+                </a>
+              )}
+              {profile.githubUrl && (
+                <a className="button-light hero-button-light hero-button-compact shrink-0 whitespace-nowrap" href={profile.githubUrl} rel="noreferrer" target="_blank">
+                  GitHub <Code2 aria-hidden="true" className="size-4" />
+                </a>
+              )}
+            </div>
           </div>
 
-          <div className="relative mx-auto w-full max-w-[470px] lg:mt-14">
-            <div className="portrait-aura absolute inset-0 rounded-[4rem]" />
-            <div className="relative mx-auto max-w-[390px] p-5 md:p-7">
-              <div className="relative aspect-square overflow-hidden rounded-[2.75rem] border-[10px] border-white bg-[#9ba3a8] shadow-[0_35px_90px_rgba(11,30,51,0.24)]">
+          <div className="relative mx-auto w-full max-w-[360px] xl:translate-y-[4.5rem]">
+            <div className="relative mx-auto max-w-[270px] p-3 md:p-4">
+              <div className="relative aspect-square overflow-hidden rounded-[2.25rem] bg-[#9ba3a8] shadow-[0_35px_90px_rgba(8,27,51,0.24)]">
                 <Image
                   alt={`${profile.name}, ${profile.title}`}
                   className="object-contain"
                   fill
                   priority
-                  quality={100}
-                  sizes="(max-width: 640px) 300px, 340px"
+                  quality={75}
+                  sizes="(max-width: 640px) 240px, 270px"
                   src={profile.heroImage}
                 />
               </div>
             </div>
-            <div className="absolute -left-2 top-12 hidden rounded-2xl border border-[#0b1e33]/10 bg-white/90 p-4 shadow-xl backdrop-blur md:block">
-              <Sparkles className="mb-5 size-5 text-[#2d69a7]" />
-              <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#0b1e33]/45">{site.hero.currentFocusLabel}</p>
-              <p className="mt-1 max-w-40 text-sm font-bold">{site.hero.currentFocus}</p>
+            <div className="mx-auto mt-2 max-w-[390px] px-5 pt-4 md:mx-5">
+              <div className="flex items-center gap-2 text-[#8292c7]">
+                <Sparkles className="size-4 shrink-0" />
+                <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-white/50">{site.hero.currentFocusLabel}</p>
+              </div>
+              <p className="mt-2 text-base font-bold leading-6 text-white">{site.hero.currentFocus}</p>
+              <p className="mt-2 text-xs leading-5 text-white/55">{focusAreas.join(" · ")}</p>
             </div>
-            <div className="absolute -bottom-5 right-0 rounded-2xl bg-[#0b1e33] px-5 py-4 text-white shadow-2xl md:right-1">
+            <div className="mx-auto mt-5 max-w-[390px] border-t border-white/10 px-5 pt-4 text-right text-white md:mx-5 lg:mt-[4.0625rem]">
               <p className="text-xl font-extrabold tracking-[-0.04em]">{profile.name}</p>
-              <p className="mt-1 text-[11px] text-[#b9ddff]">{profile.title} · {profile.experienceLabel}</p>
+              <p className="mt-1 text-[11px] text-[#e4e7f0]">{profile.title} · {profile.experienceLabel}</p>
             </div>
           </div>
         </div>
       </section>
 
-      <section className="relative px-5 pb-20 md:px-8 md:pb-24" aria-labelledby="introduction-title">
-        <div className="mx-auto grid max-w-[1280px] items-center gap-10 overflow-hidden rounded-[2.5rem] bg-[#0b1e33] p-7 text-white shadow-[0_24px_70px_rgba(11,30,51,0.15)] md:p-10 lg:grid-cols-[0.72fr_1.28fr] lg:gap-14 lg:p-14">
-          <div className="max-w-lg">
-            <p className="eyebrow-dark">A quick introduction</p>
-            <h2
-              className="mt-5 text-4xl font-extrabold leading-[0.98] tracking-[-0.055em] md:text-5xl"
-              id="introduction-title"
-            >
-              Meet the engineer behind the work.
-            </h2>
-            <p className="mt-6 text-sm leading-7 text-white/55 md:text-base">
-              A short personal introduction to the senior full-stack developer behind the products, systems, and delivery experience presented in this portfolio.
-            </p>
-            <div className="mt-8 flex items-center gap-3 text-xs font-semibold text-white/55">
-              <span className="size-2 rounded-full bg-emerald-400 shadow-[0_0_14px_rgba(52,211,153,0.75)]" />
-              The video starts muted when it enters your view.
-            </div>
-          </div>
-
-          <IntroductionVideo />
-        </div>
-      </section>
-
-      <section className="border-y border-[#0b1e33]/10 bg-[#0b1e33] py-5 text-white">
-        <div className="ticker flex min-w-max items-center gap-8 text-xs font-bold uppercase tracking-[0.18em] text-white/70">
-          {[...site.ticker, ...site.ticker].map((item, index) => (
-            <span className="flex items-center gap-8" key={`${item}-${index}`}>
-              {item} <span className="text-[#8cc8ff]">✦</span>
-            </span>
-          ))}
-        </div>
-      </section>
-
-      <section className="section-shell" id="work">
-        <SectionIntro {...site.sections.work} />
-
-        <div className="mx-auto mt-12 grid max-w-[1280px] grid-cols-1 gap-7 lg:grid-cols-2 xl:gap-8">
-          {projects.map((project, index) => (
-            <article className="project-card group flex h-full flex-col" key={project.slug}>
-              <div className="project-window relative bg-[#cbd6df] px-3 pb-3 pt-10 sm:px-4 sm:pb-4 sm:pt-11">
-                <div className="absolute left-5 top-4 flex items-center gap-2">
-                  <span className="size-2.5 rounded-full bg-[#6f8293]" />
-                  <span className="size-2.5 rounded-full bg-[#91a4b5]" />
-                  <span className="size-2.5 rounded-full bg-[#b2c2cf]" />
-                  <span className="ml-3 hidden text-[10px] font-bold uppercase tracking-[0.16em] text-[#0b1e33]/55 sm:block">{project.category}</span>
-                </div>
-                <div className="relative aspect-video overflow-hidden rounded-xl border border-[#0b1e33]/10 bg-white shadow-[0_14px_35px_rgba(11,30,51,0.12)]">
-                  {project.image && project.slug !== "my-aio-saas" ? (
-                    <Image
-                      alt={`${project.title} interface`}
-                      className={project.slug === "my-aio" ? "object-cover object-top" : "object-contain object-center"}
-                      fill
-                      sizes="(max-width: 767px) 94vw, 46vw"
-                      src={project.image}
-                      unoptimized
-                    />
-                  ) : (
-                    <ProjectVisual project={project} selectedSystemLabel={site.projectLabels.selectedSystem} />
-                  )}
-                </div>
-                {project.url && (
-                  <a
-                    aria-label={`Visit ${project.title}`}
-                    className="absolute right-5 top-3 grid size-9 place-items-center rounded-full bg-[#0b1e33] text-white shadow-lg transition group-hover:rotate-45 md:size-10"
-                    href={project.url}
-                    rel="noreferrer"
-                    target="_blank"
-                  >
-                    <ArrowUpRight className="size-5" />
-                  </a>
-                )}
-              </div>
-              <div className="flex flex-1 flex-col p-5 sm:p-7">
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                  <p className="text-xs font-bold uppercase tracking-[0.16em] text-black/40">
-                    {String(index + 1).padStart(2, "0")} / {String(projects.length).padStart(2, "0")} · {project.company || project.category}
-                  </p>
-                  <span className="role-pill">{project.role || site.projectLabels.fallbackRole}</span>
-                </div>
-
-                <h3 className="mt-5 text-3xl font-extrabold tracking-[-0.05em] md:text-4xl">{project.title}</h3>
-                <p className="mt-4 text-[10px] font-black uppercase tracking-[0.17em] text-[#2d69a7]">
-                  {site.projectLabels.context}
-                </p>
-                <p className="mt-2 max-w-2xl leading-7 text-black/60">{project.description}</p>
-
-                <div className="contribution-panel mt-6">
-                  <p className="contribution-label">{site.projectLabels.ownership}</p>
-                  <ul className="mt-4 grid gap-3">
-                    {(project.contributions ?? (project.impact ? [project.impact] : [])).map((contribution) => (
-                      <li className="flex gap-3 text-sm leading-6 text-[#0b1e33]/75" key={contribution}>
-                        <span className="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full bg-[#dcecff] text-[#2d69a7]">
-                          <Check className="size-3" strokeWidth={3} />
-                        </span>
-                        {contribution}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-
-                {project.impact && (
-                  <div className="project-outcome mt-5">
-                    <p className="text-[10px] font-black uppercase tracking-[0.17em] text-[#2d69a7]">{site.projectLabels.value}</p>
-                    <p className="mt-2 text-sm font-semibold leading-6 text-[#0b1e33]/75">{project.impact}</p>
-                  </div>
-                )}
-
-                <div className="mt-auto flex flex-wrap gap-2 pt-6">
-                  {project.stack.map((technology) => (
-                    <span className="tech-pill" key={technology}>{technology}</span>
-                  ))}
-                </div>
-              </div>
-            </article>
-          ))}
-        </div>
-      </section>
-
-      <section className="bg-[#dce8f1]" id="expertise">
+      <section className="bg-[#f0f0ee]" id="expertise">
         <div className="section-shell">
-          <SectionIntro {...site.sections.expertise} />
+          <SectionIntro {...site.sections.expertise} index="01" />
 
           <div className="mt-16 grid border-l border-t border-black/20 md:grid-cols-2 lg:grid-cols-4">
             {data.skillGroups.map((group, index) => {
@@ -326,14 +256,132 @@ export function PortfolioPage() {
         </div>
       </section>
 
-      <section className="bg-[#0b1e33] text-white" id="experience">
+      <section className="section-shell" id="work">
+        <SectionIntro {...site.sections.work} index="02" />
+
+        <div className="project-showcase mx-auto mt-12 grid max-w-[1400px] gap-6 lg:grid-cols-[230px_minmax(0,1fr)] lg:gap-10">
+          <div className="project-index-list" aria-label="Choose a project">
+            <p className="mb-3 px-3 text-[10px] font-extrabold uppercase tracking-[0.18em] text-[#17191c]/45">Selected work</p>
+            {projects.map((project, index) => (
+              <button
+                aria-pressed={selectedProjectIndex === index}
+                className="project-index-button"
+                key={project.slug}
+                onClick={() => setSelectedProjectIndex(index)}
+                type="button"
+              >
+                <span className="project-index-number">{String(index + 1).padStart(2, "0")}</span>
+                <span className="min-w-0 text-left">
+                  <span className="block truncate text-sm font-extrabold">{project.title}</span>
+                  <span className="mt-1 block truncate text-[11px] text-current/55">{project.category}</span>
+                </span>
+              </button>
+            ))}
+          </div>
+
+          {projects[selectedProjectIndex] && (
+            <article className="featured-project">
+              <div className="featured-project-image">
+                <div className="featured-project-windowbar" aria-hidden="true">
+                  <span /><span /><span />
+                  <span className="ml-2 text-[10px] font-bold uppercase tracking-[0.15em] text-[#17191c]/50">
+                    {projects[selectedProjectIndex].category}
+                  </span>
+                </div>
+                <ProjectGallery project={projects[selectedProjectIndex]} />
+              </div>
+              <div className="featured-project-copy">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="role-pill">{projects[selectedProjectIndex].company || "Selected work"}</span>
+                  <span className="role-pill">{projects[selectedProjectIndex].role || site.projectLabels.fallbackRole}</span>
+                </div>
+                <h3 className="mt-5 text-3xl font-extrabold tracking-[-0.05em] md:text-4xl">
+                  {projects[selectedProjectIndex].title}
+                </h3>
+                <div className="project-overview mt-5">
+                  <p className="project-content-label">Overview</p>
+                  <p className="project-description">{projects[selectedProjectIndex].description}</p>
+                </div>
+                {projects[selectedProjectIndex].contributions?.length ? (
+                  <div className="mt-6">
+                    <p className="project-content-label">Selected contributions</p>
+                    <ul className="project-contributions mt-3">
+                      {projects[selectedProjectIndex].contributions.slice(0, 2).map((item, index) => (
+                        <li key={item}>
+                          <span aria-hidden="true" className="project-contribution-number">0{index + 1}</span>
+                          <span>{item}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ) : null}
+                {projects[selectedProjectIndex].impact && (
+                  <div className="project-outcome mt-6">
+                    <p className="project-outcome-label">Project outcome</p>
+                    <p className="project-outcome-copy">{projects[selectedProjectIndex].impact}</p>
+                  </div>
+                )}
+                <div className="mt-6 flex flex-wrap gap-2">
+                  {projects[selectedProjectIndex].stack.map((technology) => (
+                    <span className="tech-pill" key={technology}>{technology}</span>
+                  ))}
+                </div>
+                {projects[selectedProjectIndex].url && (
+                  <a className="button-dark mt-7 w-fit" href={projects[selectedProjectIndex].url} rel="noreferrer" target="_blank">
+                    Visit project <ArrowUpRight className="size-4" />
+                  </a>
+                )}
+              </div>
+            </article>
+          )}
+        </div>
+      </section>
+
+      <section className="bg-[#f2f2f0]" id="approach">
         <div className="section-shell">
-          <SectionIntro dark {...site.sections.experience} />
+          <div className="grid gap-8 border-t border-[#17191c]/15 pt-6 lg:grid-cols-[0.3fr_1.25fr_0.65fr]">
+            <p className="text-xs font-black text-[#5267a8]">Process</p>
+            <div>
+              <p className="text-xs font-extrabold uppercase tracking-[0.18em] text-[#17191c]/50">Freelance delivery</p>
+              <h2 className="mt-5 max-w-3xl text-5xl font-extrabold leading-[0.97] tracking-[-0.06em] md:text-7xl">A strong product takes a strong team.</h2>
+            </div>
+            <p className="max-w-md self-end text-sm leading-7 text-[#17191c]/65">I own full stack delivery and work closely with business analysts and QA to turn clear requirements into dependable releases.</p>
+          </div>
+
+          <div className="mt-12 grid gap-4 md:grid-cols-3">
+            <CollaborationCard
+              number="01"
+              kind="discovery"
+              title="Shape the right solution"
+              body="Partner with business analysts and stakeholders to clarify needs, map workflows, and agree on what success looks like."
+              tags={["Requirements", "User stories", "Planning"]}
+            />
+            <CollaborationCard
+              number="02"
+              kind="delivery"
+              title="Build across the stack"
+              body="Turn the agreed scope into a cohesive product, from responsive interfaces and APIs to data and integrations."
+              tags={["Frontend", "Backend", "Integrations"]}
+            />
+            <CollaborationCard
+              number="03"
+              kind="quality"
+              title="Validate before release"
+              body="Work alongside QA to review edge cases, resolve issues, and make sure each feature is ready for real users."
+              tags={["QA partnership", "Code review", "Release"]}
+            />
+          </div>
+        </div>
+      </section>
+
+      <section className="bg-[#17191c] text-white" id="experience">
+        <div className="section-shell">
+          <SectionIntro dark {...site.sections.experience} index="03" body="Seven years of full-stack product delivery, from early API and interface work to owning complete features and production systems across SaaS, commerce, ERP, banking, logistics, and automation." />
 
           <div className="mt-16 border-t border-white/15">
             {data.experiences.map((experience, index) => (
               <article className="experience-row" key={`${experience.company}-${experience.period}`}>
-                <div className="text-xs font-bold text-[#8cc8ff]">0{index + 1}</div>
+                <div className="text-xs font-bold text-[#8292c7]">0{index + 1}</div>
                 <div>
                   <h3 className="text-2xl font-extrabold tracking-[-0.04em] md:text-3xl">{experience.company}</h3>
                   <p className="mt-1 text-sm text-white/45">{experience.location}</p>
@@ -344,7 +392,7 @@ export function PortfolioPage() {
                   <ul className="mt-4 grid gap-2 text-sm text-white/70">
                     {experience.highlights.map((highlight) => (
                       <li className="flex gap-3" key={highlight}>
-                        <span className="mt-2 size-1.5 shrink-0 rounded-full bg-[#8cc8ff]" />
+                        <span className="mt-2 size-1.5 shrink-0 rounded-full bg-[#8292c7]" />
                         {highlight}
                       </li>
                     ))}
@@ -355,68 +403,43 @@ export function PortfolioPage() {
             ))}
           </div>
 
-          <div className="mt-20 grid overflow-hidden rounded-[2rem] bg-[#132f4b] lg:grid-cols-[0.9fr_1.1fr]">
-            <div className="relative min-h-[420px]">
+          <div className="mt-20 grid overflow-hidden rounded-[2rem] border border-black/10 bg-[#f4f2ed] text-[#17191c] shadow-[0_24px_70px_rgba(0,0,0,0.18)] lg:grid-cols-[0.9fr_1.1fr]">
+            <div className="relative min-h-[460px] bg-[#e5e2dc] lg:min-h-[560px]">
               <Image
                 alt={site.feature.workspaceImageAlt}
-                className="object-cover"
+                className="object-contain object-center"
                 fill
                 sizes="(max-width: 1024px) 100vw, 45vw"
                 src={profile.workspaceImage}
               />
             </div>
             <div className="flex flex-col justify-between p-8 md:p-12 lg:p-16">
-              <blockquote className="font-serif text-4xl leading-tight tracking-[-0.04em] md:text-5xl">
-                “{site.feature.quote} <span className="italic text-[#8cc8ff]">{site.feature.emphasis}</span>”
+              <blockquote className="font-serif text-4xl leading-tight tracking-[-0.04em] text-[#17191c] md:text-5xl">
+                “{site.feature.quote} <span className="italic text-[#5267a8]">{site.feature.emphasis}</span>”
               </blockquote>
-              <div className="mt-14 grid gap-6 border-t border-white/15 pt-7 sm:grid-cols-3">
+              <div className="mt-14 grid gap-6 border-t border-black/10 pt-7 sm:grid-cols-3">
                 {profile.stats.map((stat) => (
                   <div key={stat.label}>
-                    <p className="text-2xl font-extrabold text-[#8cc8ff]">{stat.value}</p>
-                    <p className="mt-1 text-xs text-white/45">{stat.label}</p>
+                    <p className="text-2xl font-extrabold text-[#5267a8]">{stat.value}</p>
+                    <p className="mt-1 text-xs text-[#17191c]/55">{stat.label}</p>
                   </div>
                 ))}
               </div>
             </div>
           </div>
 
-          <div className="mt-20 grid gap-10 border-t border-white/15 pt-10 lg:grid-cols-2">
-            <div>
-              <p className="eyebrow-dark">{site.feature.educationLabel}</p>
-              {data.education.map((item) => (
-                <div className="mt-5" key={item.degree}>
-                  <p className="text-xl font-bold">{item.degree}</p>
-                  <p className="mt-2 text-sm text-white/50">{item.institution} · {item.year}</p>
-                </div>
-              ))}
-            </div>
-            <div>
-              <p className="eyebrow-dark">{site.feature.certificationsLabel}</p>
-              <div className="mt-5 grid gap-4">
-                {data.certifications.map((item) => (
-                  <div className="flex items-start justify-between gap-6 border-b border-white/10 pb-4" key={item.name}>
-                    <div>
-                      <p className="font-bold">{item.name}</p>
-                      <p className="mt-1 text-xs text-white/45">{item.issuer}</p>
-                    </div>
-                    <span className="text-xs text-[#8cc8ff]">{item.year}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
         </div>
       </section>
 
-      <section className="bg-[#e5ebef]" id="contact">
+      <section className="bg-[#f7f7f5]" id="contact">
         <div className="section-shell">
-          <div className="grid overflow-hidden rounded-[2.5rem] bg-[#0b1e33] text-white lg:grid-cols-[0.8fr_1.2fr]">
-            <div className="relative flex flex-col justify-between overflow-hidden border-b border-white/10 bg-[#102940] p-8 md:p-12 lg:border-b-0 lg:border-r lg:p-14">
+          <div className="grid overflow-hidden rounded-[2.5rem] bg-[#17191c] text-white lg:grid-cols-[0.8fr_1.2fr]">
+            <div className="relative flex flex-col justify-between overflow-hidden border-b border-white/10 bg-[#17191c] p-8 md:p-12 lg:border-b-0 lg:border-r lg:p-14">
               <div className="pointer-events-none absolute -right-20 -top-24 size-72 rounded-full border border-white/[0.06]" />
-              <div className="pointer-events-none absolute -right-4 -top-8 size-44 rounded-full border border-[#8cc8ff]/10" />
+              <div className="pointer-events-none absolute -right-4 -top-8 size-44 rounded-full border border-[#8292c7]/10" />
               <div className="relative">
-                <div className="mb-10 flex size-12 items-center justify-center rounded-full bg-[#8cc8ff] text-[#0b1e33]">
-                  <CalendarDays className="size-5" />
+                <div className="mb-10 text-[#8292c7]">
+                  <CalendarDays aria-hidden="true" className="size-6" />
                 </div>
                 <p className="eyebrow-dark">{site.contact.eyebrow}</p>
                 <h2 className="mt-5 text-5xl font-extrabold leading-[0.98] tracking-[-0.06em] md:text-6xl">
@@ -427,11 +450,13 @@ export function PortfolioPage() {
                 </p>
               </div>
               <div className="relative mt-16 grid gap-4 text-sm text-white/65">
-                <span className="flex items-center gap-3"><MapPin className="size-4 text-[#8cc8ff]" /> {profile.location}</span>
                 <a className="flex items-center gap-3 transition hover:text-white" href={`mailto:${profile.email}`}>
-                  <Mail className="size-4 text-[#8cc8ff]" /> {profile.email}
+                  <Mail className="size-4 text-[#8292c7]" /> {profile.email}
                 </a>
-                <span className="flex items-center gap-3"><Sparkles className="size-4 text-[#8cc8ff]" /> {profile.availability}</span>
+                {whatsappUrl && <a className="flex items-center gap-3 transition hover:text-white" href={whatsappUrl} rel="noreferrer" target="_blank">
+                  <MessageCircle aria-hidden="true" className="size-4 text-[#8292c7]" /> WhatsApp
+                </a>}
+                <span className="flex items-center gap-3"><Sparkles className="size-4 text-[#8292c7]" /> {profile.availability}</span>
               </div>
             </div>
             <div className="p-8 md:p-12 lg:p-14">
@@ -441,75 +466,160 @@ export function PortfolioPage() {
         </div>
       </section>
 
-      <footer className="bg-[#e5ebef] px-5 pb-8 md:px-8">
+      <footer className="bg-[#f7f7f5] px-5 pb-8 md:px-8">
         <div className="mx-auto flex max-w-[1440px] flex-col gap-8 border-t border-black/15 pt-8 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <p className="font-serif text-4xl italic tracking-[-0.04em]">{profile.name}</p>
-            <p className="mt-2 text-xs text-black/45">{profile.title} · {profile.location}</p>
+            <p className="mt-2 text-xs text-black/45">{profile.title} · {profile.experienceLabel}</p>
           </div>
           <div className="flex flex-wrap items-center gap-5 text-xs font-bold">
             {profile.linkedinUrl && (
-              <a className="inline-flex items-center gap-2 hover:text-[#2d69a7]" href={profile.linkedinUrl} rel="noreferrer" target="_blank">
+              <a className="inline-flex items-center gap-2 hover:text-[#5267a8]" href={profile.linkedinUrl} rel="noreferrer" target="_blank">
                 LinkedIn <ExternalLink className="size-3.5" />
               </a>
             )}
             {profile.githubUrl && (
-              <a className="inline-flex items-center gap-2 hover:text-[#2d69a7]" href={profile.githubUrl} rel="noreferrer" target="_blank">
+              <a className="inline-flex items-center gap-2 hover:text-[#5267a8]" href={profile.githubUrl} rel="noreferrer" target="_blank">
                 GitHub <ExternalLink className="size-3.5" />
               </a>
             )}
-            <a className="inline-flex items-center gap-2 hover:text-[#2d69a7]" href={profile.resumeUrl} download>
-              {site.footer.resumeLabel} <Download className="size-3.5" />
+            <a className="inline-flex items-center gap-2 hover:text-[#5267a8]" href={`mailto:${profile.email}`}>
+              <Mail className="size-3.5" /> {profile.email}
             </a>
-            <a className="inline-flex items-center gap-2 hover:text-[#2d69a7]" href="#top">
+            <a className="inline-flex items-center gap-2 hover:text-[#5267a8]" href="#top">
               {site.footer.backToTopLabel} <ExternalLink className="size-3.5" />
             </a>
           </div>
         </div>
       </footer>
+      {whatsappUrl && (
+        <a
+          aria-label="Chat with me on WhatsApp"
+          className="whatsapp-float"
+          href={whatsappUrl}
+          rel="noreferrer"
+          target="_blank"
+        >
+          <MessageCircle aria-hidden="true" className="size-6" />
+          <span>WhatsApp</span>
+        </a>
+      )}
     </main>
   );
 }
 
-function ProjectVisual({
-  project,
-  selectedSystemLabel,
+const projectGalleryImages: Record<string, string[]> = {
+  "my-aio": [
+    "/images/project-gallery/my-aio/03.png",
+    "/images/project-gallery/my-aio/04.jpg",
+    "/images/project-gallery/my-aio/05.jpg",
+    "/images/project-gallery/my-aio/06.jpg",
+    "/images/project-gallery/my-aio/02.jpg",
+  ],
+  "capone-established": [
+    "/images/project-gallery/capone-established/01.jpg",
+    "/images/project-gallery/capone-established/02.jpg",
+    "/images/project-gallery/capone-established/03.jpg",
+  ],
+  "capone-portal": [
+    "/images/project-gallery/capone-portal/07.png",
+    "/images/project-gallery/capone-portal/01.jpg",
+    "/images/project-gallery/capone-portal/08.png",
+    "/images/project-gallery/capone-portal/02.jpg",
+    "/images/project-gallery/capone-portal/03.jpg",
+    "/images/project-gallery/capone-portal/04.jpg",
+    "/images/project-gallery/capone-portal/05.jpg",
+    "/images/project-gallery/capone-portal/06.jpg",
+  ],
+  "cash-black": [
+    "/images/project-gallery/cash-black/03.jpg",
+    "/images/project-gallery/cash-black/04.jpg",
+    "/images/project-gallery/cash-black/05.jpg",
+    "/images/project-gallery/cash-black/06.jpg",
+    "/images/project-gallery/cash-black/07.jpg",
+    "/images/project-gallery/cash-black/01.png",
+    "/images/project-gallery/cash-black/02.png",
+  ],
+  "the-right-apps": ["/images/project-gallery/the-right-apps/01.png"],
+  "moving-with-sam": [
+    "/images/project-gallery/moving-with-sam/01.jpg",
+    "/images/project-gallery/moving-with-sam/02.jpg",
+    "/images/project-gallery/moving-with-sam/03.jpg",
+    "/images/project-gallery/moving-with-sam/04.jpg",
+    "/images/project-gallery/moving-with-sam/05.jpg",
+  ],
+};
+
+function CollaborationCard({
+  number,
+  kind,
+  title,
+  body,
+  tags,
 }: {
-  project: PortfolioData["projects"][number];
-  selectedSystemLabel: string;
+  number: string;
+  kind: "discovery" | "delivery" | "quality";
+  title: string;
+  body: string;
+  tags: string[];
 }) {
-  const isAutomation = project.slug === "bots" || project.slug === "my-aio-saas";
-  const Icon = isAutomation ? Bot : project.slug === "finwiz" ? Landmark : Layers3;
+  const Icon = kind === "discovery" ? ClipboardList : kind === "delivery" ? Code2 : ShieldCheck;
 
   return (
-    <div className={`project-placeholder ${isAutomation ? "project-placeholder-ai" : "project-placeholder-finance"}`}>
-      <div className="project-placeholder-grid" />
-      <div className="relative z-10 flex h-full flex-col justify-between p-6 sm:p-8">
-        <div className="flex items-center justify-between">
-          <span className="text-[10px] font-extrabold uppercase tracking-[0.2em] text-white/55">
-            {selectedSystemLabel}
-          </span>
-          <span className="size-2 rounded-full bg-[#8cc8ff] shadow-[0_0_18px_#8cc8ff]" />
-        </div>
-        <div className="flex items-end justify-between gap-6">
-          <div>
-            <div className="mb-4 grid size-12 place-items-center rounded-2xl border border-white/15 bg-white/10 text-[#8cc8ff] backdrop-blur">
-              <Icon className="size-6" />
-            </div>
-            <p className="text-3xl font-extrabold tracking-[-0.05em] text-white sm:text-4xl">{project.title}</p>
-            <p className="mt-2 text-xs font-bold uppercase tracking-[0.16em] text-white/45">{project.category}</p>
-          </div>
-          <div className="hidden items-end gap-1 sm:flex" aria-hidden="true">
-            {[38, 58, 44, 76, 62, 88].map((height, index) => (
-              <span
-                className="w-2 rounded-full bg-[#8cc8ff]/60"
-                key={`${height}-${index}`}
-                style={{ height: `${height}px`, opacity: 0.35 + index * 0.1 }}
-              />
-            ))}
-          </div>
-        </div>
+    <article className="collaboration-card">
+      <div className="flex items-center justify-between">
+        <div className="collaboration-icon"><Icon aria-hidden="true" className="size-5" /></div>
+        <span className="text-xs font-black tracking-[0.12em] text-[#5267a8]">{number}</span>
       </div>
+      <h3 className="mt-8 text-xl font-extrabold tracking-[-0.035em] text-[#17191c]">{title}</h3>
+      <p className="mt-3 min-h-20 text-sm leading-6 text-[#17191c]/65">{body}</p>
+      <div className="mt-5 flex flex-wrap gap-2">
+        {tags.map((tag) => <span className="collaboration-tag" key={tag}>{tag}</span>)}
+      </div>
+    </article>
+  );
+}
+
+function ProjectGallery({ project }: { project: PortfolioData["projects"][number] }) {
+  const images = (projectGalleryImages[project.slug] ?? [project.image?.trim() ?? ""])
+    .map((image) => image.trim())
+    .filter(Boolean);
+  const [activeImage, setActiveImage] = useState(0);
+
+  useEffect(() => {
+    setActiveImage(0);
+  }, [project.slug]);
+
+  if (!images.length) return null;
+  const activeSource = images[activeImage] ?? images[0];
+  if (!activeSource) return null;
+  const galleryAspect = project.slug === "my-aio" ? "aspect-[2.3]" : "aspect-[1.9]";
+
+  function showImage(direction: -1 | 1) {
+    setActiveImage((current) => (current + direction + images.length) % images.length);
+  }
+
+  return (
+    <div className={`relative mx-auto ${galleryAspect} w-full max-w-[780px] overflow-hidden rounded-xl border border-[#17191c]/10 bg-[#f0f0ee] shadow-[0_10px_28px_rgba(23,25,28,0.1)]`}>
+      <Image
+        key={activeSource}
+        alt={`${project.title} screenshot ${activeImage + 1} of ${images.length}`}
+        className="object-contain p-1 transition-opacity duration-300"
+        fill
+        sizes="(max-width: 767px) 94vw, 900px"
+        src={activeSource}
+      />
+      {images.length > 1 && (
+        <>
+          <button aria-label={`Previous ${project.title} screenshot`} className="gallery-arrow left-3" onClick={() => showImage(-1)} type="button">
+            <ArrowLeft className="size-4" />
+          </button>
+          <button aria-label={`Next ${project.title} screenshot`} className="gallery-arrow right-3" onClick={() => showImage(1)} type="button">
+            <ArrowRight className="size-4" />
+          </button>
+          <span className="gallery-count">{String(activeImage + 1).padStart(2, "0")} / {String(images.length).padStart(2, "0")}</span>
+        </>
+      )}
     </div>
   );
 }
@@ -529,7 +639,7 @@ function SectionIntro({
 }) {
   return (
     <div className={`grid gap-8 border-t pt-6 lg:grid-cols-[0.3fr_1.25fr_0.65fr] ${dark ? "border-white/15" : "border-black/15"}`}>
-      <p className={`text-xs font-black ${dark ? "text-[#8cc8ff]" : "text-[#2d69a7]"}`}>{index}</p>
+      <p className={`text-xs font-black ${dark ? "text-[#8292c7]" : "text-[#5267a8]"}`}>{index}</p>
       <div>
         <p className={`text-xs font-extrabold uppercase tracking-[0.18em] ${dark ? "text-white/45" : "text-black/45"}`}>{kicker}</p>
         <h2 className="mt-5 max-w-3xl text-5xl font-extrabold leading-[0.97] tracking-[-0.06em] md:text-7xl">{title}</h2>
@@ -541,10 +651,10 @@ function SectionIntro({
 
 function LoadingState() {
   return (
-    <main className="grid min-h-screen place-items-center bg-[#eef2f5] p-6 text-[#0b1e33]">
+    <main className="grid min-h-screen place-items-center bg-[#f7f7f5] p-6 text-[#17191c]">
       <div className="text-center">
-        <div className="mx-auto mb-5 grid size-14 animate-pulse place-items-center rounded-full bg-[#0b1e33] text-sm font-black text-[#8cc8ff]">AF</div>
-        <p className="text-sm font-bold">Loading </p>
+        <BrandMark className="brand-mark-loading mx-auto mb-5 animate-pulse" />
+        <p className="text-sm font-bold">Loading portfolio</p>
       </div>
     </main>
   );
@@ -552,13 +662,75 @@ function LoadingState() {
 
 function ErrorState({ message }: { message: string }) {
   return (
-    <main className="grid min-h-screen place-items-center bg-[#0b1e33] p-6 text-white">
-      <div className="max-w-lg rounded-3xl border border-white/10 bg-white/5 p-8 text-center">
-        <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#8cc8ff]">Connection needed</p>
-        <h1 className="mt-4 text-3xl font-extrabold tracking-[-0.04em]">The API is not available.</h1>
-        <p className="mt-4 text-sm leading-6 text-white/55">{message}</p>
-        <p className="mt-6 text-xs text-white/35">Start the backend and seed MongoDB using the commands in COMMANDS.md.</p>
+    <main className="error-page">
+      <div aria-hidden="true" className="hero-grid error-page-grid" />
+      <div className="error-shell">
+        <a aria-label="Ahmed Fayyaz portfolio" className="error-brand" href="/">
+          <BrandMark className="brand-mark-error" />
+          <span>
+            <strong>Ahmed Fayyaz</strong>
+            <small>Portfolio</small>
+          </span>
+        </a>
+
+        <section aria-labelledby="error-title" className="error-card">
+          <div className="error-status">
+            <span aria-hidden="true" />
+            Temporary connection issue
+          </div>
+
+          <div className="error-symbol" aria-hidden="true">
+            <Code2 className="size-6" />
+          </div>
+
+          <p className="error-eyebrow">Portfolio unavailable</p>
+          <h1 id="error-title">I couldn’t load this page.</h1>
+          <p className="error-description">
+            The portfolio content isn’t responding right now. Please try again in a moment, or get in touch by email.
+          </p>
+
+          <div className="error-actions">
+            <button className="error-retry" onClick={() => window.location.reload()} type="button">
+              Try again <ArrowRight aria-hidden="true" className="size-4" />
+            </button>
+            <a className="error-contact" href="mailto:ahmedfayyaz7891@gmail.com">
+              <Mail aria-hidden="true" className="size-4" /> Email Ahmed
+            </a>
+          </div>
+
+          <details className="error-details">
+            <summary>Technical details</summary>
+            <p>{message}</p>
+          </details>
+        </section>
+
+        <p className="error-footer">Thanks for your patience.</p>
       </div>
     </main>
   );
 }
+
+function BrandMark({ className = "" }: { className?: string }) {
+  return (
+    <span aria-label="Ahmed Fayyaz monogram" className={`brand-mark ${className}`} role="img">
+      <svg fill="none" viewBox="0 0 48 48">
+        <defs>
+          <linearGradient id="af-mark-background" x1="4" x2="44" y1="4" y2="44" gradientUnits="userSpaceOnUse">
+            <stop stopColor="#333947" />
+            <stop offset=".52" stopColor="#20242d" />
+            <stop offset="1" stopColor="#12151b" />
+          </linearGradient>
+          <linearGradient id="af-mark-silver" x1="12" x2="35" y1="12" y2="36" gradientUnits="userSpaceOnUse">
+            <stop stopColor="#fff" />
+            <stop offset="1" stopColor="#c4cde4" />
+          </linearGradient>
+        </defs>
+        <rect x="1" y="1" width="46" height="46" rx="15" fill="url(#af-mark-background)" stroke="#dbe2f3" strokeOpacity=".38" />
+        <rect x="4" y="4" width="40" height="40" rx="12" stroke="white" strokeOpacity=".08" />
+        <path d="m9.5 32 8-19h3l7.2 19m-15-7h11.5" stroke="url(#af-mark-silver)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="3.2" />
+        <path d="M26 13h12M26 13v19m0-10h9" stroke="#aab8e3" strokeLinecap="round" strokeLinejoin="round" strokeWidth="3.2" />
+      </svg>
+    </span>
+  );
+}
+// So now decrease the size of the picture of my, on the top one, and the buttons should be show in a single line, like Explore my work, Download CV, LinkedIn. It should show in a single row. And the animation strip showing on the bottom, which is animation from left to right for technology, software, like the companies. Remove that. I don't want it anymore. And the other one is that from backend foundations to full product ownership, there is a content written on the right. It's a same year plus year progression from Laravel API. It's not a specific for Laravel. It's a full stack. So you have to deal it according to that and enhance the UI more in a better way, in a professional manner, please. And at the bottom, please also add my email address, like there is already LinkedIn, GitHub, resume. So you have to also add the email and provide, right down there a WhatsApp icon that can open the WhatsApp platform, having my number, which is I have attached in it. And I think you have to remove the resume option, as the portfolio, I think, should not hold the resume. So you can remove this, and there should be a WhatsApp icon on the left side, left bottom side. So that show, on that click, it could navigate to my inbox.

@@ -8,14 +8,26 @@ const configuredApiUrl = process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "");
 export const API_URL =
   process.env.NODE_ENV === "production" ? "/api" : configuredApiUrl || "/api";
 
-export async function fetchPortfolio(signal?: AbortSignal): Promise<PortfolioData> {
-  const response = await fetch(`${API_URL}/portfolio`, { signal });
+let portfolioRequest: Promise<PortfolioData> | undefined;
 
-  if (!response.ok) {
-    const payload = await response.json().catch(() => null);
-    throw new Error(payload?.message || "Unable to load portfolio content.");
+export function fetchPortfolio(): Promise<PortfolioData> {
+  if (!portfolioRequest) {
+    portfolioRequest = fetch(`${API_URL}/portfolio`)
+      .then(async (response) => {
+        if (!response.ok) {
+          const payload = await response.json().catch(() => null);
+          throw new Error(payload?.message || "Unable to load portfolio content.");
+        }
+
+        const payload = await response.json();
+        return payload.data as PortfolioData;
+      })
+      .catch((error: unknown) => {
+        // Allow a later mount to retry if the request fails.
+        portfolioRequest = undefined;
+        throw error;
+      });
   }
 
-  const payload = await response.json();
-  return payload.data;
+  return portfolioRequest;
 }

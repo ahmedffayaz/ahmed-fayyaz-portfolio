@@ -18,3 +18,8 @@
   from = "/api/portfolio"
   to = "/.netlify/functions/portfolio"
   status = 200
+
+[[redirects]]
+  from = "/api/bookings"
+  to = "/.netlify/functions/bookings"
+  status = 200

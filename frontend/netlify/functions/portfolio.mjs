@@ -47,8 +47,8 @@ export default async () => {
 
     if (!portfolio) {
       return Response.json(
-        { message: "Portfolio content has not been seeded." },
-        { status: 404 }
+        { message: "Portfolio content was not found in the database." },
+        { status: 404, headers: { "Cache-Control": "no-store" } }
       );
     }
 
