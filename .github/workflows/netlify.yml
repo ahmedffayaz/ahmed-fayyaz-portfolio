@@ -41,7 +41,7 @@ jobs:
 
       - name: Build Netlify site and functions
         if: github.event_name != 'pull_request'
-        run: npx --yes netlify-cli@27.23.0 build --context production
+        run: npx netlify build --context production
         env:
           NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
           NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID }}
@@ -49,7 +49,7 @@ jobs:
       - name: Deploy production site
         if: github.event_name != 'pull_request'
         run: >-
-          npx --yes netlify-cli@27.23.0 deploy
+          npx netlify deploy
           --no-build
           --prod
           --dir out
