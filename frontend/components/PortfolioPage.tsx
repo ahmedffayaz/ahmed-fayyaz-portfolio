@@ -25,6 +25,7 @@ import {
 } from "lucide-react";
 import { BookingForm } from "@/components/BookingForm";
 import { fetchPortfolio } from "@/lib/api";
+import { caponeProjectFallbacks } from "@/lib/caponeProjectFallbacks";
 import type { PortfolioData } from "@/types/portfolio";
 
 const skillIcons = [Braces, Layers3, Database, ServerCog];
@@ -50,10 +51,15 @@ export function PortfolioPage() {
   }, []);
 
   const projects = useMemo(() => {
-    const selectedProjects = new Set(["my-aio", "capone-established", "capone-portal", "cash-black", "the-right-apps", "moving-with-sam"]);
-    return data?.projects
-      .filter((project) => selectedProjects.has(project.slug))
-      .toSorted((a, b) => a.order - b.order) || [];
+    const selectedProjectOrder = ["my-aio", "capone-established", "capone-portal", "cash-black", "the-right-apps", "moving-with-sam"];
+    const projectsBySlug = new Map((data?.projects ?? []).map((project) => [project.slug, project]));
+    for (const project of caponeProjectFallbacks) {
+      if (!projectsBySlug.has(project.slug)) projectsBySlug.set(project.slug, project);
+    }
+    return selectedProjectOrder.flatMap((slug) => {
+      const project = projectsBySlug.get(slug);
+      return project ? [project] : [];
+    });
   }, [data]);
 
   if (error) return <ErrorState message={error} />;
@@ -69,6 +75,8 @@ export function PortfolioPage() {
   ];
   const profile = {
     ...data.profile,
+    heroImage: "/images/professional-monochrome-portrait.webp",
+    workspaceImage: "/images/monochrome-developer-at-work.webp",
     whatsappNumber: data.profile.whatsappNumber || "923008467030",
     title: "Senior Full Stack Developer",
     summary:
@@ -86,7 +94,7 @@ export function PortfolioPage() {
     ? `https://wa.me/${profile.whatsappNumber.replace(/\D/g, "")}?text=${encodeURIComponent(whatsappPrefill)}`
     : undefined;
   return (
-    <main className="overflow-hidden bg-[#f7f7f5] text-[#17191c]">
+    <main className="overflow-hidden bg-[#fafaf9] text-[#17191c]">
       <header className="fixed inset-x-0 top-0 z-50 px-4 pt-4 md:px-8">
         <div className="mx-auto flex min-w-0 max-w-[1440px] items-center justify-between rounded-2xl border border-[#17191c]/10 bg-white/90 px-4 py-3 shadow-[0_12px_36px_rgba(8,27,51,0.08)] backdrop-blur-xl md:px-6">
           <a className="flex shrink-0 items-center gap-3" href="#top" aria-label={`${profile.name} home`}>
@@ -143,7 +151,7 @@ export function PortfolioPage() {
         )}
       </header>
 
-      <section className="relative min-h-[720px] bg-[#17191c] px-5 pb-16 pt-28 text-white md:px-8" id="top">
+      <section className="hero-section relative min-h-[760px] px-5 pb-16 pt-28 text-white md:px-8" id="top">
         <div className="hero-grid pointer-events-none absolute inset-0 opacity-55" />
         <div aria-hidden="true" className="hero-orbs pointer-events-none absolute inset-0 overflow-hidden">
           <span className="hero-orb hero-orb-one" />
@@ -151,10 +159,10 @@ export function PortfolioPage() {
           <span className="hero-orb hero-orb-three" />
           <span className="hero-orb hero-orb-four" />
         </div>
-        <div className="relative mx-auto grid min-w-0 max-w-[1440px] items-center gap-14 xl:items-start xl:grid-cols-[1.18fr_0.82fr] xl:gap-16">
+        <div className="relative mx-auto grid min-w-0 max-w-[1440px] items-center gap-12 xl:grid-cols-[1.15fr_0.85fr] xl:gap-20">
           <div className="min-w-0 pt-6">
             <div className="mb-8 flex flex-wrap items-center gap-3">
-              <span className="h-px w-10 bg-[#8292c7]/70" />
+              <span className="h-px w-10 bg-[#a8b5ff]/70" />
               <span className="text-sm font-bold tracking-[0.04em] text-white">{profile.title}</span>
               <span className="hero-tenure-badge" aria-label="More than seven years of experience">
                 <strong>7+</strong>
@@ -164,7 +172,7 @@ export function PortfolioPage() {
 
             <h1 className="max-w-full break-words text-[clamp(2.5rem,7.4vw,7.5rem)] font-extrabold leading-[0.91] tracking-[-0.07em] xl:max-w-5xl">
               {site.hero.headline}
-              <span className="block font-extrabold text-[#8292c7]">{site.hero.headlineAccent}</span>
+              <span className="block font-extrabold text-[#a8b5ff]">{site.hero.headlineAccent}</span>
             </h1>
 
             <div className="mt-10 grid min-w-0 gap-8 border-t border-white/15 pt-7 xl:grid-cols-[1fr_1fr] xl:gap-12">
@@ -185,9 +193,9 @@ export function PortfolioPage() {
               <a className="button-dark hero-button hero-button-compact shrink-0 whitespace-nowrap" href="#work">
                 {site.hero.primaryCta} <ArrowDown className="size-4" />
               </a>
-              <a className="button-light hero-button-light hero-button-compact shrink-0 whitespace-nowrap" href={profile.resumeUrl} download>
+              {/* <a className="button-light hero-button-light hero-button-compact shrink-0 whitespace-nowrap" href={profile.resumeUrl} download>
                 {site.hero.resumeCta} <Download className="size-4" />
-              </a>
+              </a> */}
               {profile.linkedinUrl && (
                 <a className="button-light hero-button-light hero-button-compact shrink-0 whitespace-nowrap" href={profile.linkedinUrl} rel="noreferrer" target="_blank">
                   LinkedIn <ArrowUpRight className="size-4" />
@@ -201,12 +209,12 @@ export function PortfolioPage() {
             </div>
           </div>
 
-          <div className="relative mx-auto w-full max-w-[360px] xl:translate-y-[4.5rem]">
-            <div className="relative mx-auto max-w-[270px] p-3 md:p-4">
-              <div className="relative aspect-square overflow-hidden rounded-[2.25rem] bg-[#9ba3a8] shadow-[0_35px_90px_rgba(8,27,51,0.24)]">
+          <div className="relative mx-auto w-full max-w-[440px] xl:translate-y-8">
+            <div className="hero-portrait-frame relative mx-auto max-w-[390px]">
+              <div className="relative aspect-square overflow-hidden rounded-[1.6rem] border border-white/10 bg-[#9ba3a8] shadow-[0_35px_90px_rgba(18,20,22,0.3)]">
                 <Image
                   alt={`${profile.name}, ${profile.title}`}
-                  className="object-contain"
+                  className="object-cover object-center"
                   fill
                   priority
                   quality={75}
@@ -216,7 +224,7 @@ export function PortfolioPage() {
               </div>
             </div>
             <div className="mx-auto mt-2 max-w-[390px] px-5 pt-4 md:mx-5">
-              <div className="flex items-center gap-2 text-[#8292c7]">
+              <div className="flex items-center gap-2 text-[#a8b5ff]">
                 <Sparkles className="size-4 shrink-0" />
                 <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-white/50">{site.hero.currentFocusLabel}</p>
               </div>
@@ -231,7 +239,7 @@ export function PortfolioPage() {
         </div>
       </section>
 
-      <section className="bg-[#f0f0ee]" id="expertise">
+      <section className="bg-[#f1f3f8]" id="expertise">
         <div className="section-shell">
           <SectionIntro {...site.sections.expertise} index="01" />
 
@@ -239,11 +247,11 @@ export function PortfolioPage() {
             {data.skillGroups.map((group, index) => {
               const Icon = skillIcons[index % skillIcons.length];
               return (
-                <article className="border-b border-r border-black/20 p-7 md:p-8" key={group.title}>
-                  <div className="mb-16 grid size-12 place-items-center rounded-full border border-black/20">
+                <article className="group border-b border-r border-black/15 p-7 transition-colors hover:bg-white/70 md:p-8" key={group.title}>
+                  <div className="mb-16 grid size-12 place-items-center rounded-2xl border border-[#536dfe]/20 bg-white text-[#536dfe] shadow-sm transition-transform group-hover:-translate-y-1">
                     <Icon className="size-5" />
                   </div>
-                  <p className="mb-2 text-xs font-black">0{index + 1}</p>
+                  <p className="mb-2 text-xs font-black text-[#536dfe]">0{index + 1}</p>
                   <h3 className="text-2xl font-extrabold tracking-[-0.04em]">{group.title}</h3>
                   <p className="mt-4 min-h-20 text-sm leading-6 text-black/60">{group.description}</p>
                   <div className="mt-6 flex flex-wrap gap-x-3 gap-y-2 text-sm font-bold">
@@ -337,15 +345,26 @@ export function PortfolioPage() {
         </div>
       </section>
 
-      <section className="bg-[#f2f2f0]" id="approach">
+      <section className="bg-[#f5f6f8]" id="approach">
         <div className="section-shell">
-          <div className="grid gap-8 border-t border-[#17191c]/15 pt-6 lg:grid-cols-[0.3fr_1.25fr_0.65fr]">
-            <p className="text-xs font-black text-[#5267a8]">Process</p>
+          <div className="grid gap-10 border-t border-[#17191c]/15 pt-6 lg:grid-cols-[minmax(0,1.2fr)_minmax(280px,0.8fr)] lg:items-center lg:gap-16">
             <div>
-              <p className="text-xs font-extrabold uppercase tracking-[0.18em] text-[#17191c]/50">Freelance delivery</p>
-              <h2 className="mt-5 max-w-3xl text-5xl font-extrabold leading-[0.97] tracking-[-0.06em] md:text-7xl">A strong product takes a strong team.</h2>
+              <p className="text-xs font-black uppercase tracking-[0.18em] text-[#536dfe]">Process</p>
+              <div className="mt-8">
+                <p className="text-xs font-extrabold uppercase tracking-[0.18em] text-[#17191c]/50">Full-stack product delivery</p>
+                <h2 className="mt-5 max-w-3xl text-5xl font-extrabold leading-[0.97] tracking-[-0.06em] md:text-7xl">Your product, from first brief to launch.</h2>
+                <p className="mt-6 max-w-2xl text-sm leading-7 text-[#17191c]/65">Work directly with a senior full-stack developer who takes your project from initial requirements through technical planning, frontend and backend development, testing, and production release. You get clear ownership and one point of contact throughout.</p>
+              </div>
             </div>
-            <p className="max-w-md self-end text-sm leading-7 text-[#17191c]/65">I own full stack delivery and work closely with business analysts and QA to turn clear requirements into dependable releases.</p>
+            <div className="relative mx-auto aspect-[3/4] w-full max-w-[280px] overflow-hidden rounded-[2rem] border border-black/10 bg-[#deddda] shadow-[0_18px_45px_rgba(0,0,0,0.12)] lg:mx-0 lg:max-w-[360px] lg:justify-self-end">
+              <Image
+                alt={`${profile.name} working at his laptop in a workspace`}
+                className="object-cover"
+                fill
+                sizes="(max-width: 1024px) 220px, 18vw"
+                src="/images/monochrome-developer-workspace-portrait.webp"
+              />
+            </div>
           </div>
 
           <div className="mt-12 grid gap-4 md:grid-cols-3">
@@ -381,7 +400,7 @@ export function PortfolioPage() {
           <div className="mt-16 border-t border-white/15">
             {data.experiences.map((experience, index) => (
               <article className="experience-row" key={`${experience.company}-${experience.period}`}>
-                <div className="text-xs font-bold text-[#8292c7]">0{index + 1}</div>
+                <div className="text-xs font-bold text-[#a8b5ff]">0{index + 1}</div>
                 <div>
                   <h3 className="text-2xl font-extrabold tracking-[-0.04em] md:text-3xl">{experience.company}</h3>
                   <p className="mt-1 text-sm text-white/45">{experience.location}</p>
@@ -392,7 +411,7 @@ export function PortfolioPage() {
                   <ul className="mt-4 grid gap-2 text-sm text-white/70">
                     {experience.highlights.map((highlight) => (
                       <li className="flex gap-3" key={highlight}>
-                        <span className="mt-2 size-1.5 shrink-0 rounded-full bg-[#8292c7]" />
+                        <span className="mt-2 size-1.5 shrink-0 rounded-full bg-[#a8b5ff]" />
                         {highlight}
                       </li>
                     ))}
@@ -406,8 +425,8 @@ export function PortfolioPage() {
           <div className="mt-20 grid overflow-hidden rounded-[2rem] border border-black/10 bg-[#f4f2ed] text-[#17191c] shadow-[0_24px_70px_rgba(0,0,0,0.18)] lg:grid-cols-[0.9fr_1.1fr]">
             <div className="relative min-h-[460px] bg-[#e5e2dc] lg:min-h-[560px]">
               <Image
-                alt={site.feature.workspaceImageAlt}
-                className="object-contain object-center"
+                alt={`${profile.name} working at a laptop in an office`}
+                className="object-cover object-[center_15%]"
                 fill
                 sizes="(max-width: 1024px) 100vw, 45vw"
                 src={profile.workspaceImage}
@@ -415,12 +434,12 @@ export function PortfolioPage() {
             </div>
             <div className="flex flex-col justify-between p-8 md:p-12 lg:p-16">
               <blockquote className="font-serif text-4xl leading-tight tracking-[-0.04em] text-[#17191c] md:text-5xl">
-                “{site.feature.quote} <span className="italic text-[#5267a8]">{site.feature.emphasis}</span>”
+                “{site.feature.quote} <span className="italic text-[#536dfe]">{site.feature.emphasis}</span>”
               </blockquote>
               <div className="mt-14 grid gap-6 border-t border-black/10 pt-7 sm:grid-cols-3">
                 {profile.stats.map((stat) => (
                   <div key={stat.label}>
-                    <p className="text-2xl font-extrabold text-[#5267a8]">{stat.value}</p>
+                    <p className="text-2xl font-extrabold text-[#536dfe]">{stat.value}</p>
                     <p className="mt-1 text-xs text-[#17191c]/55">{stat.label}</p>
                   </div>
                 ))}
@@ -431,14 +450,14 @@ export function PortfolioPage() {
         </div>
       </section>
 
-      <section className="bg-[#f7f7f5]" id="contact">
+      <section className="bg-[#fafaf9]" id="contact">
         <div className="section-shell">
           <div className="grid overflow-hidden rounded-[2.5rem] bg-[#17191c] text-white lg:grid-cols-[0.8fr_1.2fr]">
             <div className="relative flex flex-col justify-between overflow-hidden border-b border-white/10 bg-[#17191c] p-8 md:p-12 lg:border-b-0 lg:border-r lg:p-14">
               <div className="pointer-events-none absolute -right-20 -top-24 size-72 rounded-full border border-white/[0.06]" />
-              <div className="pointer-events-none absolute -right-4 -top-8 size-44 rounded-full border border-[#8292c7]/10" />
+              <div className="pointer-events-none absolute -right-4 -top-8 size-44 rounded-full border border-[#a8b5ff]/10" />
               <div className="relative">
-                <div className="mb-10 text-[#8292c7]">
+                <div className="mb-10 text-[#a8b5ff]">
                   <CalendarDays aria-hidden="true" className="size-6" />
                 </div>
                 <p className="eyebrow-dark">{site.contact.eyebrow}</p>
@@ -451,12 +470,12 @@ export function PortfolioPage() {
               </div>
               <div className="relative mt-16 grid gap-4 text-sm text-white/65">
                 <a className="flex items-center gap-3 transition hover:text-white" href={`mailto:${profile.email}`}>
-                  <Mail className="size-4 text-[#8292c7]" /> {profile.email}
+                  <Mail className="size-4 text-[#a8b5ff]" /> {profile.email}
                 </a>
                 {whatsappUrl && <a className="flex items-center gap-3 transition hover:text-white" href={whatsappUrl} rel="noreferrer" target="_blank">
-                  <MessageCircle aria-hidden="true" className="size-4 text-[#8292c7]" /> WhatsApp
+                  <MessageCircle aria-hidden="true" className="size-4 text-[#a8b5ff]" /> WhatsApp
                 </a>}
-                <span className="flex items-center gap-3"><Sparkles className="size-4 text-[#8292c7]" /> {profile.availability}</span>
+                <span className="flex items-center gap-3"><Sparkles className="size-4 text-[#a8b5ff]" /> {profile.availability}</span>
               </div>
             </div>
             <div className="p-8 md:p-12 lg:p-14">
@@ -466,7 +485,7 @@ export function PortfolioPage() {
         </div>
       </section>
 
-      <footer className="bg-[#f7f7f5] px-5 pb-8 md:px-8">
+      <footer className="bg-[#fafaf9] px-5 pb-8 md:px-8">
         <div className="mx-auto flex max-w-[1440px] flex-col gap-8 border-t border-black/15 pt-8 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <p className="font-serif text-4xl italic tracking-[-0.04em]">{profile.name}</p>
@@ -474,19 +493,19 @@ export function PortfolioPage() {
           </div>
           <div className="flex flex-wrap items-center gap-5 text-xs font-bold">
             {profile.linkedinUrl && (
-              <a className="inline-flex items-center gap-2 hover:text-[#5267a8]" href={profile.linkedinUrl} rel="noreferrer" target="_blank">
+              <a className="inline-flex items-center gap-2 hover:text-[#536dfe]" href={profile.linkedinUrl} rel="noreferrer" target="_blank">
                 LinkedIn <ExternalLink className="size-3.5" />
               </a>
             )}
             {profile.githubUrl && (
-              <a className="inline-flex items-center gap-2 hover:text-[#5267a8]" href={profile.githubUrl} rel="noreferrer" target="_blank">
+              <a className="inline-flex items-center gap-2 hover:text-[#536dfe]" href={profile.githubUrl} rel="noreferrer" target="_blank">
                 GitHub <ExternalLink className="size-3.5" />
               </a>
             )}
-            <a className="inline-flex items-center gap-2 hover:text-[#5267a8]" href={`mailto:${profile.email}`}>
+            <a className="inline-flex items-center gap-2 hover:text-[#536dfe]" href={`mailto:${profile.email}`}>
               <Mail className="size-3.5" /> {profile.email}
             </a>
-            <a className="inline-flex items-center gap-2 hover:text-[#5267a8]" href="#top">
+            <a className="inline-flex items-center gap-2 hover:text-[#536dfe]" href="#top">
               {site.footer.backToTopLabel} <ExternalLink className="size-3.5" />
             </a>
           </div>
@@ -569,7 +588,7 @@ function CollaborationCard({
     <article className="collaboration-card">
       <div className="flex items-center justify-between">
         <div className="collaboration-icon"><Icon aria-hidden="true" className="size-5" /></div>
-        <span className="text-xs font-black tracking-[0.12em] text-[#5267a8]">{number}</span>
+        <span className="text-xs font-black tracking-[0.12em] text-[#536dfe]">{number}</span>
       </div>
       <h3 className="mt-8 text-xl font-extrabold tracking-[-0.035em] text-[#17191c]">{title}</h3>
       <p className="mt-3 min-h-20 text-sm leading-6 text-[#17191c]/65">{body}</p>
@@ -639,7 +658,7 @@ function SectionIntro({
 }) {
   return (
     <div className={`grid gap-8 border-t pt-6 lg:grid-cols-[0.3fr_1.25fr_0.65fr] ${dark ? "border-white/15" : "border-black/15"}`}>
-      <p className={`text-xs font-black ${dark ? "text-[#8292c7]" : "text-[#5267a8]"}`}>{index}</p>
+      <p className={`text-xs font-black ${dark ? "text-[#a8b5ff]" : "text-[#536dfe]"}`}>{index}</p>
       <div>
         <p className={`text-xs font-extrabold uppercase tracking-[0.18em] ${dark ? "text-white/45" : "text-black/45"}`}>{kicker}</p>
         <h2 className="mt-5 max-w-3xl text-5xl font-extrabold leading-[0.97] tracking-[-0.06em] md:text-7xl">{title}</h2>

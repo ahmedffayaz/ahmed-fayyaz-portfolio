@@ -1,13 +1,13 @@
 @import "tailwindcss";
 
 :root {
-  --font-manrope: Arial;
+  --font-manrope: Inter, ui-sans-serif, system-ui;
   --font-playfair: Georgia;
-  --paper: #f7f7f5;
+  --paper: #fafaf9;
   --ink: #17191c;
   --navy: #17191c;
-  --blue: #5267a8;
-  --accent: #8292c7;
+  --blue: #536dfe;
+  --accent: #a8b5ff;
   --steel: #8a8d92;
 }
 
@@ -28,7 +28,7 @@ body {
 }
 
 ::selection {
-  background: #dce4f5;
+  background: #e8ebff;
   color: var(--ink);
 }
 
@@ -37,9 +37,28 @@ body {
 }
 
 .hero-grid {
-  background-image: radial-gradient(circle, rgb(130 146 199 / 0.2) 1px, transparent 1.5px);
-  background-size: 26px 26px;
-  mask-image: radial-gradient(ellipse at 42% 35%, black 4%, transparent 75%);
+  background-image: radial-gradient(circle, rgb(168 181 255 / 0.16) 1px, transparent 1.5px);
+  background-size: 30px 30px;
+  mask-image: radial-gradient(ellipse at 70% 38%, black 4%, transparent 70%);
+}
+
+.hero-section {
+  background:
+    radial-gradient(ellipse at 78% 42%, rgb(83 109 254 / 0.2), transparent 35%),
+    linear-gradient(125deg, #111317 0%, #1b1e28 58%, #14161a 100%);
+}
+
+.hero-portrait-frame {
+  isolation: isolate;
+}
+
+.hero-portrait-frame::before {
+  position: absolute;
+  z-index: -1;
+  inset: 1.1rem -1rem -1rem 1.1rem;
+  border: 1px solid rgb(168 181 255 / 0.34);
+  border-radius: 2rem;
+  content: "";
 }
 
 .hero-orb {
@@ -48,10 +67,10 @@ body {
   left: 50%;
   width: var(--orb-size, 16px);
   aspect-ratio: 1;
-  border: 1px solid rgb(130 146 199 / 0.5);
+  border: 1px solid rgb(168 181 255 / 0.5);
   border-radius: 50%;
-  background: rgb(82 103 168 / 0.3);
-  box-shadow: 0 0 24px rgb(82 103 168 / 0.3), inset 0 0 12px rgb(130 146 199 / 0.2);
+  background: rgb(83 109 254 / 0.3);
+  box-shadow: 0 0 24px rgb(83 109 254 / 0.3), inset 0 0 12px rgb(168 181 255 / 0.2);
   opacity: var(--orb-opacity, 0.7);
   animation: orb-drift var(--orb-duration, 24s) ease-in-out infinite alternate;
   will-change: transform;
@@ -185,7 +204,7 @@ body {
 }
 
 .hero-button {
-  background: #8292c7;
+  background: #a8b5ff;
   color: #17191c;
 }
 
@@ -245,9 +264,9 @@ body {
   min-height: 2.5rem;
   align-items: center;
   gap: 0.5rem;
-  border: 1px solid rgb(130 146 199 / 0.4);
+  border: 1px solid rgb(168 181 255 / 0.4);
   border-radius: 0.85rem;
-  background: rgb(130 146 199 / 0.12);
+  background: rgb(168 181 255 / 0.12);
   padding: 0.35rem 0.7rem;
   color: white;
 }
@@ -284,7 +303,7 @@ body {
 
 .project-card:hover {
   transform: translateY(-4px);
-  border-color: rgb(82 103 168 / 0.24);
+  border-color: rgb(83 109 254 / 0.24);
   box-shadow: 0 22px 56px rgb(23 25 28 / 0.12);
 }
 
@@ -324,7 +343,7 @@ body {
 }
 
 .project-index-button[aria-pressed="true"] {
-  border-color: rgb(82 103 168 / 0.2);
+  border-color: rgb(83 109 254 / 0.2);
   background: white;
   box-shadow: 0 8px 24px rgb(23 25 28 / 0.07);
 }
@@ -341,7 +360,7 @@ body {
 }
 
 .project-index-number {
-  color: #5267a8;
+  color: #536dfe;
   font-size: 0.72rem;
   font-weight: 900;
 }
@@ -396,7 +415,7 @@ body {
 
 .collaboration-card:hover {
   transform: translateY(-4px);
-  border-color: rgb(82 103 168 / 0.26);
+  border-color: rgb(83 109 254 / 0.26);
   box-shadow: 0 20px 48px rgb(23 25 28 / 0.11);
 }
 
@@ -405,18 +424,18 @@ body {
   width: 2.8rem;
   height: 2.8rem;
   place-items: center;
-  border: 1px solid rgb(82 103 168 / 0.18);
+  border: 1px solid rgb(83 109 254 / 0.18);
   border-radius: 0.85rem;
   background: #f2f2f0;
-  color: #5267a8;
+  color: #536dfe;
 }
 
 .collaboration-tag {
-  border: 1px solid rgb(82 103 168 / 0.16);
+  border: 1px solid rgb(83 109 254 / 0.16);
   border-radius: 999px;
-  background: rgb(220 234 245 / 0.58);
+  background: rgb(232 235 255 / 0.58);
   padding: 0.4rem 0.65rem;
-  color: #5267a8;
+  color: #536dfe;
   font-size: 0.63rem;
   font-weight: 800;
 }
@@ -424,7 +443,7 @@ body {
 .project-window {
   background-image:
     linear-gradient(135deg, rgb(255 255 255 / 0.32), transparent 45%),
-    radial-gradient(circle at 85% 15%, rgb(82 103 168 / 0.2), transparent 34%);
+    radial-gradient(circle at 85% 15%, rgb(83 109 254 / 0.2), transparent 34%);
 }
 
 .project-placeholder {
@@ -436,13 +455,13 @@ body {
 
 .project-placeholder-ai {
   background:
-    radial-gradient(circle at 78% 22%, rgb(82 103 168 / 0.55), transparent 34%),
+    radial-gradient(circle at 78% 22%, rgb(83 109 254 / 0.55), transparent 34%),
     linear-gradient(145deg, #17191c, #343a47);
 }
 
 .project-placeholder-finance {
   background:
-    radial-gradient(circle at 80% 75%, rgb(82 103 168 / 0.6), transparent 38%),
+    radial-gradient(circle at 80% 75%, rgb(83 109 254 / 0.6), transparent 38%),
     linear-gradient(145deg, #292d35, #17191c);
 }
 
@@ -457,11 +476,11 @@ body {
 }
 
 .role-pill {
-  border: 1px solid rgb(82 103 168 / 0.2);
+  border: 1px solid rgb(83 109 254 / 0.2);
   border-radius: 999px;
-  background: rgb(220 236 255 / 0.62);
+  background: rgb(238 240 255 / 0.62);
   padding: 0.42rem 0.7rem;
-  color: #5267a8;
+  color: #536dfe;
   font-size: 0.62rem;
   font-weight: 800;
   letter-spacing: 0.04em;
@@ -477,7 +496,7 @@ body {
 
 .project-overview {
   max-width: 78ch;
-  border-left: 2px solid #8292c7;
+  border-left: 2px solid #a8b5ff;
   padding-left: 1rem;
 }
 
@@ -508,7 +527,7 @@ body {
 
 .project-contribution-number {
   padding-top: 0.08rem;
-  color: #5267a8;
+  color: #536dfe;
   font-size: 0.65rem;
   font-weight: 900;
   letter-spacing: 0.04em;
@@ -521,7 +540,7 @@ body {
 }
 
 .contribution-label {
-  color: #5267a8;
+  color: #536dfe;
   font-size: 0.65rem;
   font-weight: 900;
   letter-spacing: 0.16em;
@@ -530,14 +549,14 @@ body {
 
 .project-outcome {
   border: 1px solid rgb(23 25 28 / 0.1);
-  border-left: 3px solid #5267a8;
+  border-left: 3px solid #536dfe;
   border-radius: 0.85rem;
   background: #f4f5f6;
   padding: 1rem 1.1rem;
 }
 
 .project-outcome-label {
-  color: #5267a8;
+  color: #536dfe;
   font-size: 0.62rem;
   font-weight: 900;
   letter-spacing: 0.14em;
@@ -664,7 +683,7 @@ select.field option {
   color: white;
   font-size: 0.75rem;
   font-weight: 800;
-  box-shadow: 0 12px 30px rgb(8 27 51 / 0.22);
+  box-shadow: 0 12px 30px rgb(18 20 22 / 0.22);
   transition: transform 180ms ease, background-color 180ms ease;
 }
 
@@ -680,7 +699,7 @@ select.field option {
   place-items: center;
   overflow: hidden;
   background:
-    radial-gradient(ellipse at 50% 0%, rgb(82 103 168 / 0.16), transparent 52%),
+    radial-gradient(ellipse at 50% 0%, rgb(83 109 254 / 0.16), transparent 52%),
     #17191c;
   padding: 2.5rem 1.25rem;
   color: white;
@@ -790,15 +809,15 @@ select.field option {
   height: 3.25rem;
   place-items: center;
   margin-top: 2rem;
-  border: 1px solid rgb(130 146 199 / 0.24);
+  border: 1px solid rgb(168 181 255 / 0.24);
   border-radius: 1rem;
-  background: rgb(130 146 199 / 0.1);
-  color: #aeb9e1;
+  background: rgb(168 181 255 / 0.1);
+  color: #d9ddff;
 }
 
 .error-eyebrow {
   margin-top: 1.8rem;
-  color: #aeb9e1;
+  color: #d9ddff;
   font-size: 0.65rem;
   font-weight: 900;
   letter-spacing: 0.17em;
@@ -846,7 +865,7 @@ select.field option {
 
 .error-retry {
   border: 1px solid transparent;
-  background: #8292c7;
+  background: #a8b5ff;
   color: #17191c;
   cursor: pointer;
 }
@@ -862,7 +881,7 @@ select.field option {
 }
 
 .error-retry:hover {
-  background: #dce2f3;
+  background: #e8ebff;
 }
 
 .error-contact:hover {
@@ -1000,13 +1019,13 @@ select.field option {
 }
 
 .gallery-arrow:hover {
-  background: #5267a8;
+  background: #536dfe;
   transform: translateY(-50%) scale(1.08);
 }
 
 .gallery-arrow:focus-visible {
   opacity: 1;
-  outline: 3px solid #8292c7;
+  outline: 3px solid #a8b5ff;
   outline-offset: 3px;
 }
 

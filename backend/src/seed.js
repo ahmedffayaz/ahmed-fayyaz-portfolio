@@ -17,8 +17,8 @@ export const portfolio = {
       "Senior full-stack developer with 7+ years of experience building multi-tenant SaaS and ERP systems, AI and LLM workflow automation, e-commerce, and B2B products from requirements through production delivery.",
     location: "Lahore, Pakistan",
     availability: "Open to ambitious products and technical conversations",
-    heroImage: "/images/ahmed-profile.jpg",
-    workspaceImage: "/images/ahmed-at-work.jpg",
+    heroImage: "/images/professional-monochrome-portrait.webp",
+    workspaceImage: "/images/monochrome-developer-at-work.webp",
     resumeUrl: "/Ahmed_Fayyaz_CV.pdf",
     linkedinUrl: "https://www.linkedin.com/in/im-ahmed-fayyaz",
     githubUrl: "https://github.com/ahmedffayaz",
@@ -77,7 +77,7 @@ export const portfolio = {
     feature: {
       quote: "Good software makes a difficult process feel",
       emphasis: "obvious.",
-      workspaceImageAlt: "Ahmed Fayyaz working in the office",
+      workspaceImageAlt: "Ahmed Fayyaz working at his laptop in an office",
       educationLabel: "Education",
       certificationsLabel: "Certifications",
     },
@@ -213,7 +213,7 @@ export const portfolio = {
       image: "/images/project-gallery/capone-established/01.jpg",
       url: "https://www.capone-food.com/",
       stack: ["Symfony", "Twig", "MySQL", "REST APIs", "Stripe"],
-      order: 4,
+      order: 2,
     },
     {
       slug: "capone-portal",
@@ -232,7 +232,7 @@ export const portfolio = {
       image: "/images/project-gallery/capone-portal/01.jpg",
       url: "https://sales.1-food.com/account/login/",
       stack: ["Nuxt.js", "TypeScript", "Pinia", "Symfony", "Node.js", "GraphQL", "Redis"],
-      order: 5,
+      order: 3,
     },
     {
       slug: "cash-black",
@@ -250,7 +250,7 @@ export const portfolio = {
       image: "/images/project-gallery/cash-black/03.jpg",
       url: "https://cashblack.com",
       stack: ["Laravel", "Vue.js", "Blade", "MySQL"],
-      order: 6,
+      order: 4,
     },
     {
       slug: "the-right-apps",
@@ -269,7 +269,7 @@ export const portfolio = {
       image: "/images/project-gallery/the-right-apps/01.png",
       url: "https://cms.therightapps.com",
       stack: ["Laravel", "Livewire", "MySQL", "Spatie"],
-      order: 7,
+      order: 5,
     },
     {
       slug: "moving-with-sam",
@@ -287,7 +287,7 @@ export const portfolio = {
       image: "/images/project-gallery/moving-with-sam/01.jpg",
       url: "https://movingwithsam.com.au",
       stack: ["React", "Laravel", "MySQL", "REST APIs", "AWS S3"],
-      order: 8,
+      order: 6,
     },
   ],
   education: [

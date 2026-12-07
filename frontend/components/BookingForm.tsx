@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { FormEvent, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -301,11 +301,11 @@ export function BookingForm() {
       <div className="grid gap-2 text-sm font-semibold text-white/80">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <label htmlFor="booking-message">
-            What would you like to build? <span className="text-[#8292c7]">*</span>
+            What would you like to build? <span className="text-[#a8b5ff]">*</span>
           </label>
           <button
             aria-label={isListening ? "Stop dictating message" : "Dictate message by speaking"}
-            className="inline-flex min-h-9 items-center gap-2 rounded-full border border-[#8292c7]/35 bg-[#8292c7]/10 px-3 text-xs font-bold text-[#e4e7f0] transition hover:border-[#8292c7] hover:bg-[#8292c7] hover:text-[#17191c] disabled:cursor-not-allowed disabled:opacity-45"
+            className="inline-flex min-h-9 items-center gap-2 rounded-full border border-[#a8b5ff]/35 bg-[#a8b5ff]/10 px-3 text-xs font-bold text-[#e4e7f0] transition hover:border-[#a8b5ff] hover:bg-[#a8b5ff] hover:text-[#17191c] disabled:cursor-not-allowed disabled:opacity-45"
             disabled={!speechRecognitionSupported}
             onClick={toggleDictation}
             title={!speechRecognitionSupported ? "Speech-to-text is not supported in this browser" : undefined}
@@ -335,7 +335,7 @@ export function BookingForm() {
       </div>
 
       <button
-          className="group flex min-h-14 items-center justify-between rounded-full bg-[#8292c7] px-6 font-bold text-[#17191c] transition hover:bg-white disabled:cursor-wait disabled:opacity-70"
+          className="group flex min-h-14 items-center justify-between rounded-full bg-[#a8b5ff] px-6 font-bold text-[#17191c] transition hover:bg-white disabled:cursor-wait disabled:opacity-70"
           disabled={status.type === "loading"}
           type="submit"
         >
@@ -363,7 +363,7 @@ function Field({
   return (
     <label className="grid gap-2 text-sm font-semibold text-white/80">
       <span>
-        {label} {required && <span className="text-[#8292c7]">*</span>}
+        {label} {required && <span className="text-[#a8b5ff]">*</span>}
       </span>
       {children}
     </label>
