@@ -1,8 +1,10 @@
 "use client";
 
-import { FormEvent, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import type { ChangeEvent, FormEvent } from "react";
 import { createPortal } from "react-dom";
 import { ArrowUpRight, CheckCircle2, CircleAlert, LoaderCircle, Mic, MicOff, X } from "lucide-react";
+import { Button, FormField, Input, Select, Textarea } from "@/components/ui/FormControls";
 import { API_URL } from "@/lib/api";
 
 type SpeechRecognitionResultLike = { 0: { transcript: string } };
@@ -74,7 +76,7 @@ export function BookingForm() {
   useEffect(() => () => recognitionRef.current?.abort(), []);
 
   function updateField(
-    event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>
+    event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>
   ) {
     setToast((current) => current?.type === "error" ? null : current);
     if (event.target.name === "message" && isListening) {
@@ -200,144 +202,139 @@ export function BookingForm() {
         <div className={`toast-notification toast-${toast.type}`} role={toast.type === "error" ? "alert" : "status"}>
           {toast.type === "success" ? <CheckCircle2 className="size-5 shrink-0" /> : <CircleAlert className="size-5 shrink-0" />}
           <p className="min-w-0 flex-1 text-sm font-semibold leading-5">{toast.message}</p>
-          <button aria-label="Dismiss message" className="grid size-8 shrink-0 place-items-center rounded-full transition hover:bg-black/5" onClick={() => setToast(null)} type="button">
+          <Button aria-label="Dismiss message" className="grid size-8 shrink-0 place-items-center rounded-full transition hover:bg-black/5" onClick={() => setToast(null)} type="button" variant="ghost">
             <X className="size-4" />
-          </button>
+          </Button>
         </div>,
         document.body
       )}
       <form
-      className="grid gap-5"
-      method="POST"
-      noValidate
-      name="portfolio-booking"
-      onSubmit={submitBooking}
-    >
-      <div className="grid gap-5 md:grid-cols-2">
-        <Field label="Your name" required>
-          <input
-            className="field"
-            name="name"
-            onChange={updateField}
-            placeholder="Jane Smith"
-            required
-            value={form.name}
-          />
-        </Field>
-        <Field label="Work email" required>
-          <input
-            className="field"
-            name="email"
-            onChange={updateField}
-            placeholder="jane@company.com"
-            required
-            type="email"
-            value={form.email}
-          />
-        </Field>
-      </div>
-
-      <div className="grid gap-5 md:grid-cols-2">
-        <Field label="Company" required>
-          <input
-            className="field"
-            name="company"
-            onChange={updateField}
-            placeholder="Your company"
-            required
-            value={form.company}
-          />
-        </Field>
-        <Field label="Conversation" required>
-          <select
-            className="field"
-            name="meetingType"
-            onChange={updateField}
-            required
-            value={form.meetingType}
-          >
-            <option disabled value="">Select a conversation type</option>
-            <option>Project discussion</option>
-            <option>Technical consultation</option>
-            <option>Career conversation</option>
-          </select>
-        </Field>
-      </div>
-
-      <div className="grid gap-5 md:grid-cols-2">
-        <Field label="Preferred date" required>
-          <input
-            className="field"
-            min={minimumDate}
-            name="preferredDate"
-            onChange={updateField}
-            required
-            type="date"
-            value={form.preferredDate}
-          />
-        </Field>
-        <Field label="Project budget (optional)">
-          <input
-            className="field"
-            name="budget"
-            onChange={updateField}
-            placeholder="Leave blank if undecided"
-            value={form.budget}
-          />
-        </Field>
-      </div>
-
-      <Field label="Your timezone" required>
-        <input
-          className="field"
-          name="timezone"
-          onChange={updateField}
-          placeholder="Asia/Karachi"
-          required
-          value={form.timezone}
-        />
-      </Field>
-
-      <div className="grid gap-2 text-sm font-semibold text-white/80">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <label htmlFor="booking-message">
-            What would you like to build? <span className="text-[#a8b5ff]">*</span>
-          </label>
-          <button
-            aria-label={isListening ? "Stop dictating message" : "Dictate message by speaking"}
-            className="inline-flex min-h-9 items-center gap-2 rounded-full border border-[#a8b5ff]/35 bg-[#a8b5ff]/10 px-3 text-xs font-bold text-[#e4e7f0] transition hover:border-[#a8b5ff] hover:bg-[#a8b5ff] hover:text-[#17191c] disabled:cursor-not-allowed disabled:opacity-45"
-            disabled={!speechRecognitionSupported}
-            onClick={toggleDictation}
-            title={!speechRecognitionSupported ? "Speech-to-text is not supported in this browser" : undefined}
-            type="button"
-          >
-            {isListening ? <MicOff className="size-4" /> : <Mic className="size-4" />}
-            {isListening ? "Stop dictation" : "Speak to type"}
-          </button>
+        className="grid gap-5"
+        method="POST"
+        noValidate
+        name="portfolio-booking"
+        onSubmit={submitBooking}
+      >
+        <div className="grid gap-5 md:grid-cols-2">
+          <FormField label="Your name" required>
+            <Input
+              name="name"
+              onChange={updateField}
+              placeholder="Jane Smith"
+              required
+              value={form.name}
+            />
+          </FormField>
+          <FormField label="Work email" required>
+            <Input
+              name="email"
+              onChange={updateField}
+              placeholder="jane@company.com"
+              required
+              type="email"
+              value={form.email}
+            />
+          </FormField>
         </div>
-        <textarea
-          className="field min-h-36 resize-y"
-          id="booking-message"
-          minLength={20}
-          name="message"
-          onChange={updateField}
-          placeholder="Tell me about the product, current challenge, and what a successful outcome looks like."
-          required
-          value={form.message}
-        />
-        {(isListening || speechMessage || !speechRecognitionSupported) && (
-          <span aria-live="polite" className="text-xs font-normal text-white/60">
-            {speechMessage || (isListening
-              ? "Listening... your words will appear here."
-              : "Speech-to-text is unavailable in this browser.")}
-          </span>
-        )}
-      </div>
 
-      <button
-          className="group flex min-h-14 items-center justify-between rounded-full bg-[#a8b5ff] px-6 font-bold text-[#17191c] transition hover:bg-white disabled:cursor-wait disabled:opacity-70"
+        <div className="grid gap-5 md:grid-cols-2">
+          <FormField label="Company" required>
+            <Input
+              name="company"
+              onChange={updateField}
+              placeholder="Your company"
+              required
+              value={form.company}
+            />
+          </FormField>
+          <FormField label="Conversation" required>
+            <Select
+              name="meetingType"
+              onChange={updateField}
+              required
+              value={form.meetingType}
+            >
+              <option disabled value="">Select a conversation type</option>
+              <option>Project discussion</option>
+              <option>Technical consultation</option>
+              <option>Career conversation</option>
+            </Select>
+          </FormField>
+        </div>
+
+        <div className="grid gap-5 md:grid-cols-2">
+          <FormField label="Preferred date" required>
+            <Input
+              min={minimumDate}
+              name="preferredDate"
+              onChange={updateField}
+              required
+              type="date"
+              value={form.preferredDate}
+            />
+          </FormField>
+          <FormField label="Project budget (optional)">
+            <Input
+              name="budget"
+              onChange={updateField}
+              placeholder="Leave blank if undecided"
+              value={form.budget}
+            />
+          </FormField>
+        </div>
+
+        <FormField label="Your timezone" required>
+          <Input
+            name="timezone"
+            onChange={updateField}
+            placeholder="Asia/Karachi"
+            required
+            value={form.timezone}
+          />
+        </FormField>
+
+        <div className="grid gap-2 text-sm font-semibold text-white/80">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <label htmlFor="booking-message">
+              What would you like to build? <span className="text-[#a8b5ff]">*</span>
+            </label>
+            <Button
+              aria-label={isListening ? "Stop dictating message" : "Dictate message by speaking"}
+              className="inline-flex min-h-9 items-center gap-2 rounded-full border border-[#a8b5ff]/35 bg-[#a8b5ff]/10 px-3 text-xs font-bold text-[#e4e7f0] transition hover:border-[#a8b5ff] hover:bg-[#a8b5ff] hover:text-[#17191c] disabled:cursor-not-allowed disabled:opacity-45"
+              disabled={!speechRecognitionSupported}
+              onClick={toggleDictation}
+              title={!speechRecognitionSupported ? "Speech-to-text is not supported in this browser" : undefined}
+              type="button"
+              variant="unstyled"
+            >
+              {isListening ? <MicOff className="size-4" /> : <Mic className="size-4" />}
+              {isListening ? "Stop dictation" : "Speak to type"}
+            </Button>
+          </div>
+          <Textarea
+            className="min-h-36 resize-y"
+            id="booking-message"
+            minLength={20}
+            name="message"
+            onChange={updateField}
+            placeholder="Tell me about the product, current challenge, and what a successful outcome looks like."
+            required
+            value={form.message}
+          />
+          {(isListening || speechMessage || !speechRecognitionSupported) && (
+            <span aria-live="polite" className="text-xs font-normal text-white/60">
+              {speechMessage || (isListening
+                ? "Listening... your words will appear here."
+                : "Speech-to-text is unavailable in this browser.")}
+            </span>
+          )}
+        </div>
+
+        <Button
+          className="group flex min-h-14 items-center justify-between px-6"
           disabled={status.type === "loading"}
           type="submit"
+          variant="primary"
         >
           <span>{status.type === "loading" ? "Sending request" : "Request a conversation"}</span>
           {status.type === "loading" ? (
@@ -345,27 +342,8 @@ export function BookingForm() {
           ) : (
             <ArrowUpRight className="size-5 transition group-hover:rotate-45" />
           )}
-      </button>
+        </Button>
       </form>
     </>
-  );
-}
-
-function Field({
-  label,
-  required,
-  children,
-}: {
-  label: string;
-  required?: boolean;
-  children: React.ReactNode;
-}) {
-  return (
-    <label className="grid gap-2 text-sm font-semibold text-white/80">
-      <span>
-        {label} {required && <span className="text-[#a8b5ff]">*</span>}
-      </span>
-      {children}
-    </label>
   );
 }

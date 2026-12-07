@@ -24,6 +24,9 @@ import {
   X,
 } from "lucide-react";
 import { BookingForm } from "@/components/BookingForm";
+import { Button } from "@/components/ui/FormControls";
+import { HeroPortrait } from "@/components/HeroPortrait";
+import { WhatsAppFloat } from "@/components/WhatsAppFloat";
 import { fetchPortfolio } from "@/lib/api";
 import { caponeProjectFallbacks } from "@/lib/caponeProjectFallbacks";
 import type { PortfolioData } from "@/types/portfolio";
@@ -31,12 +34,21 @@ import type { PortfolioData } from "@/types/portfolio";
 const skillIcons = [Braces, Layers3, Database, ServerCog];
 const focusAreas = ["AI automation", "LLMs", "SaaS", "E-commerce", "B2B", "Multi-tenant ERP"];
 const whatsappPrefill = "Hello Ahmed, I have a new idea or innovation I'd like to discuss. Would you be available for a brief conversation?";
+const pageSections = [
+  { id: "top", label: "About" },
+  { id: "expertise", label: "Skills" },
+  { id: "work", label: "Projects" },
+  { id: "approach", label: "Collaboration" },
+  { id: "experience", label: "Experience" },
+  { id: "contact", label: "Contact" },
+];
 
 export function PortfolioPage() {
   const [data, setData] = useState<PortfolioData | null>(null);
   const [error, setError] = useState("");
   const [menuOpen, setMenuOpen] = useState(false);
   const [selectedProjectIndex, setSelectedProjectIndex] = useState(0);
+  const [activeSection, setActiveSection] = useState("top");
 
   useEffect(() => {
     fetchPortfolio()
@@ -49,6 +61,28 @@ export function PortfolioPage() {
         );
       });
   }, []);
+
+  useEffect(() => {
+    if (!data) return;
+
+    const sections = pageSections
+      .map(({ id }) => document.getElementById(id))
+      .filter((section): section is HTMLElement => section !== null);
+    if (!sections.length) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visibleSections = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
+        if (visibleSections[0]) setActiveSection(visibleSections[0].target.id);
+      },
+      { rootMargin: "-42% 0px -42% 0px", threshold: [0, 0.15, 0.35, 0.6] }
+    );
+
+    sections.forEach((section) => observer.observe(section));
+    return () => observer.disconnect();
+  }, [data]);
 
   const projects = useMemo(() => {
     const selectedProjectOrder = ["my-aio", "capone-established", "capone-portal", "cash-black", "the-right-apps", "moving-with-sam"];
@@ -125,14 +159,15 @@ export function PortfolioPage() {
             </a>
           </div>
 
-          <button
+          <Button
             aria-expanded={menuOpen}
             aria-label="Toggle menu"
             className="grid size-10 shrink-0 place-items-center rounded-full bg-[#17191c] text-white sm:hidden"
             onClick={() => setMenuOpen((open) => !open)}
+            variant="unstyled"
           >
             {menuOpen ? <X className="size-5" /> : <Menu className="size-5" />}
-          </button>
+          </Button>
         </div>
 
         {menuOpen && (
@@ -150,6 +185,21 @@ export function PortfolioPage() {
           </nav>
         )}
       </header>
+
+      <nav className="section-dot-nav" aria-label="Page sections">
+        {pageSections.map(({ id, label }) => (
+          <a
+            aria-current={activeSection === id ? "location" : undefined}
+            aria-label={`${label}${activeSection === id ? ", current section" : ""}`}
+            className="section-dot-link"
+            href={`#${id}`}
+            key={id}
+            title={label}
+          >
+            <span className="section-dot" />
+          </a>
+        ))}
+      </nav>
 
       <section className="hero-section relative min-h-[760px] px-5 pb-16 pt-28 text-white md:px-8" id="top">
         <div className="hero-grid pointer-events-none absolute inset-0 opacity-55" />
@@ -210,19 +260,11 @@ export function PortfolioPage() {
           </div>
 
           <div className="relative mx-auto w-full max-w-[440px] xl:translate-y-8">
-            <div className="hero-portrait-frame relative mx-auto max-w-[390px]">
-              <div className="relative aspect-square overflow-hidden rounded-[1.6rem] border border-white/10 bg-[#9ba3a8] shadow-[0_35px_90px_rgba(18,20,22,0.3)]">
-                <Image
-                  alt={`${profile.name}, ${profile.title}`}
-                  className="object-cover object-center"
-                  fill
-                  priority
-                  quality={75}
-                  sizes="(max-width: 640px) 240px, 270px"
-                  src={profile.heroImage}
-                />
-              </div>
-            </div>
+            <HeroPortrait
+              alt={`${profile.name}, ${profile.title}`}
+              priority
+              src={profile.heroImage}
+            />
             <div className="mx-auto mt-2 max-w-[390px] px-5 pt-4 md:mx-5">
               <div className="flex items-center gap-2 text-[#a8b5ff]">
                 <Sparkles className="size-4 shrink-0" />
@@ -271,19 +313,20 @@ export function PortfolioPage() {
           <div className="project-index-list" aria-label="Choose a project">
             <p className="mb-3 px-3 text-[10px] font-extrabold uppercase tracking-[0.18em] text-[#17191c]/45">Selected work</p>
             {projects.map((project, index) => (
-              <button
+              <Button
                 aria-pressed={selectedProjectIndex === index}
                 className="project-index-button"
                 key={project.slug}
                 onClick={() => setSelectedProjectIndex(index)}
                 type="button"
+                variant="unstyled"
               >
                 <span className="project-index-number">{String(index + 1).padStart(2, "0")}</span>
                 <span className="min-w-0 text-left">
                   <span className="block truncate text-sm font-extrabold">{project.title}</span>
                   <span className="mt-1 block truncate text-[11px] text-current/55">{project.category}</span>
                 </span>
-              </button>
+              </Button>
             ))}
           </div>
 
@@ -434,7 +477,7 @@ export function PortfolioPage() {
             </div>
             <div className="flex flex-col justify-between p-8 md:p-12 lg:p-16">
               <blockquote className="font-serif text-4xl leading-tight tracking-[-0.04em] text-[#17191c] md:text-5xl">
-                “{site.feature.quote} <span className="italic text-[#536dfe]">{site.feature.emphasis}</span>”
+                &ldquo;{site.feature.quote} <span className="italic text-[#536dfe]">{site.feature.emphasis}</span>&rdquo;
               </blockquote>
               <div className="mt-14 grid gap-6 border-t border-black/10 pt-7 sm:grid-cols-3">
                 {profile.stats.map((stat) => (
@@ -511,18 +554,7 @@ export function PortfolioPage() {
           </div>
         </div>
       </footer>
-      {whatsappUrl && (
-        <a
-          aria-label="Chat with me on WhatsApp"
-          className="whatsapp-float"
-          href={whatsappUrl}
-          rel="noreferrer"
-          target="_blank"
-        >
-          <MessageCircle aria-hidden="true" className="size-6" />
-          <span>WhatsApp</span>
-        </a>
-      )}
+      {whatsappUrl && <WhatsAppFloat href={whatsappUrl} />}
     </main>
   );
 }
@@ -630,12 +662,12 @@ function ProjectGallery({ project }: { project: PortfolioData["projects"][number
       />
       {images.length > 1 && (
         <>
-          <button aria-label={`Previous ${project.title} screenshot`} className="gallery-arrow left-3" onClick={() => showImage(-1)} type="button">
+          <Button aria-label={`Previous ${project.title} screenshot`} className="gallery-arrow left-3" onClick={() => showImage(-1)} type="button" variant="unstyled">
             <ArrowLeft className="size-4" />
-          </button>
-          <button aria-label={`Next ${project.title} screenshot`} className="gallery-arrow right-3" onClick={() => showImage(1)} type="button">
+          </Button>
+          <Button aria-label={`Next ${project.title} screenshot`} className="gallery-arrow right-3" onClick={() => showImage(1)} type="button" variant="unstyled">
             <ArrowRight className="size-4" />
-          </button>
+          </Button>
           <span className="gallery-count">{String(activeImage + 1).padStart(2, "0")} / {String(images.length).padStart(2, "0")}</span>
         </>
       )}
@@ -703,15 +735,15 @@ function ErrorState({ message }: { message: string }) {
           </div>
 
           <p className="error-eyebrow">Portfolio unavailable</p>
-          <h1 id="error-title">I couldn’t load this page.</h1>
+          <h1 id="error-title">I couldn't load this page.</h1>
           <p className="error-description">
-            The portfolio content isn’t responding right now. Please try again in a moment, or get in touch by email.
+            The portfolio content isn't responding right now. Please try again in a moment, or get in touch by email.
           </p>
 
           <div className="error-actions">
-            <button className="error-retry" onClick={() => window.location.reload()} type="button">
+            <Button className="error-retry" onClick={() => window.location.reload()} type="button" variant="unstyled">
               Try again <ArrowRight aria-hidden="true" className="size-4" />
-            </button>
+            </Button>
             <a className="error-contact" href="mailto:ahmedfayyaz7891@gmail.com">
               <Mail aria-hidden="true" className="size-4" /> Email Ahmed
             </a>
