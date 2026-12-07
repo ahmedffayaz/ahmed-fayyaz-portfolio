@@ -43,7 +43,7 @@ jobs:
         if: github.event_name != 'pull_request'
         shell: bash
         run: |
-          if [[ -z "nfp_aPc6wSmyReQt7X2wjgiXdKrWg1dFFLgVdbc7" ]]; then
+          if [[ -z "$NETLIFY_AUTH_TOKEN" ]]; then
             echo "::error::Add NETLIFY_AUTH_TOKEN as a GitHub Actions repository secret."
             exit 1
           fi
@@ -72,7 +72,7 @@ jobs:
           --functions netlify/functions
           --skip-functions-cache
           --site "$NETLIFY_SITE_ID"
-          --auth "nfp_aPc6wSmyReQt7X2wjgiXdKrWg1dFFLgVdbc7"
+          --auth "$NETLIFY_AUTH_TOKEN"
         env:
           NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
           NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID }}
