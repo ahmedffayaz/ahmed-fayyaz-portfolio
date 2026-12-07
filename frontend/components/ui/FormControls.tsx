@@ -30,7 +30,7 @@ export function Textarea({ className, ...props }: ComponentPropsWithoutRef<"text
 }
 
 export function Select({ className, ...props }: ComponentPropsWithoutRef<"select">) {
-  return <select className={joinClasses("field", className)} {...props} />;
+  return <select className={joinClasses("field", className)} {...props} />; 
 }
 
 export function Button({
