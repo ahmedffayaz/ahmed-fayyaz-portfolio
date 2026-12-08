@@ -331,7 +331,7 @@ export function BookingForm() {
         </div>
 
         <Button
-          className="group flex min-h-14 items-center justify-between px-6"
+          className="group flex min-h-14 items-center justify-between px-6 cursor-pointer"
           disabled={status.type === "loading"}
           type="submit"
           variant="primary"

@@ -31,6 +31,14 @@ import { fetchPortfolio } from "@/lib/api";
 import { caponeProjectFallbacks } from "@/lib/caponeProjectFallbacks";
 import type { PortfolioData } from "@/types/portfolio";
 
+const companyLogos: Record<string, string> = {
+  XpertDigi: "/images/company-logos/8367b3b1-c4eb-4e47-8cd6-64659f312f3b-1024x298.png",
+  "Technology Innovation": "/images/company-logos/1725027064685.jpg",
+  "The Right Software": "/images/company-logos/trs-logo-sm.webp",
+  SoftSquare: "/images/company-logos/logo-white.webp",
+  Apponative: "/images/company-logos/ApponativeLogo-White-303x70-1.png",
+  "TX.": "/images/company-logos/images.png",
+};
 const skillIcons = [Braces, Layers3, Database, ServerCog];
 const focusAreas = ["AI automation", "LLMs", "SaaS", "E-commerce", "B2B", "Multi-tenant ERP"];
 const whatsappPrefill = "Hello Ahmed, I have a new idea or innovation I'd like to discuss. Would you be available for a brief conversation?";
@@ -440,13 +448,49 @@ export function PortfolioPage() {
         <div className="section-shell">
           <SectionIntro dark {...site.sections.experience} index="03" body="Seven years of full-stack product delivery, from early API and interface work to owning complete features and production systems across SaaS, commerce, ERP, banking, logistics, and automation." />
 
-          <div className="mt-16 border-t border-white/15">
+          <div className="mt-12 border-t border-white/10 py-7 md:mt-14 md:py-8">
+            <div className="mb-6 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+              <div>
+                <p className="text-sm font-bold text-white">Companies I’ve worked for</p>
+                <p className="mt-1 text-xs leading-5 text-white/45">Contributing to product and engineering teams across SaaS, commerce, ERP, finance, and logistics.</p>
+              </div>
+              <span className="text-[10px] font-extrabold uppercase tracking-[0.18em] text-white/35">Employment history</span>
+            </div>
+
+            <div className="company-logo-marquee" aria-label="Companies Ahmed has worked with">
+              <div className="company-logo-marquee-track">
+                {[0, 1].map((copy) => (
+                  <div className="company-logo-marquee-group" key={copy} aria-hidden={copy === 1}>
+                    {Object.entries(companyLogos).map(([company, logo]) => (
+                      <div className="company-logo-card" key={company}>
+                        {company === "The Right Software" ? (
+                          <div className="company-logo-light-tile">
+                            <Image alt={`${company} logo`} className="h-full w-full object-contain" height={48} src={logo} width={184} />
+                          </div>
+                        ) : (
+                          <Image
+                            alt={`${company} logo`}
+                            className={company === "Technology Innovation" || company === "TX." ? "size-16 object-contain" : "h-12 w-44 object-contain"}
+                            height={company === "Technology Innovation" || company === "TX." ? 80 : 48}
+                            src={logo}
+                            width={company === "Technology Innovation" || company === "TX." ? 80 : 224}
+                          />
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          <div className="mt-3 border-t border-white/15">
             {data.experiences.map((experience, index) => (
               <article className="experience-row" key={`${experience.company}-${experience.period}`}>
                 <div className="text-xs font-bold text-[#a8b5ff]">0{index + 1}</div>
                 <div>
                   <h3 className="text-2xl font-extrabold tracking-[-0.04em] md:text-3xl">{experience.company}</h3>
-                  <p className="mt-1 text-sm text-white/45">{experience.location}</p>
+                  {/* <p className="mt-1 text-sm text-white/45">{experience.location}</p> */}
                 </div>
                 <div>
                   <p className="font-bold">{experience.role}</p>
