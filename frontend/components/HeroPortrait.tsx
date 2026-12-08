@@ -22,17 +22,41 @@ type PortraitParticle = {
 };
 
 export function HeroPortrait({ alt, priority = false, src }: HeroPortraitProps) {
+  const frameRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [isAnimating, setIsAnimating] = useState(false);
   const [hasRevealed, setHasRevealed] = useState(false);
+  const [isImageLoaded, setIsImageLoaded] = useState(false);
+  const [isInView, setIsInView] = useState(false);
 
   useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) {
-      setHasRevealed(true);
+    const frame = frameRef.current;
+    if (!frame || typeof IntersectionObserver === "undefined") {
+      setIsInView(true);
       return;
     }
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        const visible = entry.isIntersecting && entry.intersectionRatio >= 0.2;
+        setIsInView(visible);
+        if (!visible) {
+          setIsAnimating(false);
+          setHasRevealed(false);
+        }
+      },
+      { threshold: 0.2 },
+    );
+    observer.observe(frame);
+
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (!isInView || !isImageLoaded || hasRevealed) return;
+
+    const canvas = canvasRef.current;
+    if (!canvas) {
       setHasRevealed(true);
       return;
     }
@@ -51,7 +75,10 @@ export function HeroPortrait({ alt, priority = false, src }: HeroPortraitProps) 
       if (cancelled) return;
 
       const bounds = canvas.getBoundingClientRect();
-      if (!bounds.width || !bounds.height) return;
+      if (!bounds.width || !bounds.height) {
+        setHasRevealed(true);
+        return;
+      }
 
       const density = Math.min(window.devicePixelRatio || 1, 2);
       const width = bounds.width;
@@ -173,16 +200,17 @@ export function HeroPortrait({ alt, priority = false, src }: HeroPortraitProps) 
       portrait.onload = null;
       portrait.onerror = null;
     };
-  }, [src]);
+  }, [hasRevealed, isImageLoaded, isInView, src]);
 
   return (
-    <div className="hero-portrait-frame relative mx-auto max-w-[390px]">
+    <div className="hero-portrait-frame relative mx-auto max-w-[390px]" ref={frameRef}>
       <div className="relative aspect-square overflow-hidden rounded-[1.6rem] border border-white/10 bg-[#9ba3a8] shadow-[0_35px_90px_rgba(18,20,22,0.3)]">
         <Image
           alt={alt}
           className={`hero-portrait-image object-cover object-center${hasRevealed ? "" : " is-hidden"}`}
           fill
           onError={() => setHasRevealed(true)}
+          onLoad={() => setIsImageLoaded(true)}
           priority={priority}
           quality={75}
           sizes="(max-width: 640px) 240px, 270px"
